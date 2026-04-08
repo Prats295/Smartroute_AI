@@ -1,0 +1,3555 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+  <title>SmartRoute AI — Amravati Waste Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    :root {
+      --ink: #0f172a;
+      --ink2: #1e293b;
+      --ink3: #334155;
+      --surface: #ffffff;
+      --surface2: #f8fafc;
+      --surface3: #f1f5f9;
+      --border: #e2e8f0;
+      --border2: #cbd5e1;
+      --green: #16a34a;
+      --green-d: #15803d;
+      --green-l: #dcfce7;
+      --green-b: #bbf7d0;
+      --red: #ef4444;
+      --red-l: #fef2f2;
+      --red-b: #fecaca;
+      --amber: #f59e0b;
+      --amber-l: #fffbeb;
+      --amber-b: #fde68a;
+      --blue: #3b82f6;
+      --blue-l: #eff6ff;
+      --blue-b: #bfdbfe;
+      --teal: #0d9488;
+      --teal-l: #f0fdfa;
+      --purple: #7c3aed;
+      --font: 'Plus Jakarta Sans', sans-serif;
+      --display: 'Plus Jakarta Sans', sans-serif;
+      --mono: 'JetBrains Mono', monospace;
+      --sidebar: 260px;
+      --r1: 6px;
+      --r2: 10px;
+      --r3: 14px;
+      --r4: 20px;
+      --s1: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.04);
+      --s2: 0 4px 6px -1px rgba(0,0,0,.07), 0 2px 4px -2px rgba(0,0,0,.04);
+      --s3: 0 10px 15px -3px rgba(0,0,0,.07), 0 4px 6px -4px rgba(0,0,0,.04);
+    }
+
+    html,
+    body {
+      height: 100%;
+      font-family: var(--font);
+      color: var(--ink);
+      background: var(--surface2);
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased
+    }
+
+    .page {
+      display: none;
+      height: 100vh;
+      width: 100vw
+    }
+
+    .page.active {
+      display: flex
+    }
+
+    /* ═══════════ LOGIN ═══════════ */
+    #loginPage {
+      background: var(--surface);
+      align-items: stretch
+    }
+
+    .lp-left {
+      width: 480px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 64px 56px;
+      background: var(--surface);
+      border-right: 1px solid var(--border)
+    }
+
+    .lp-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 48px
+    }
+
+    .lp-brand-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 13px;
+      background: var(--green);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      box-shadow: 0 4px 14px rgba(22,163,74,.3)
+    }
+
+    .lp-brand-text {
+      font-family: var(--display);
+      font-size: 21px;
+      font-weight: 800;
+      color: var(--ink);
+      letter-spacing: -.5px
+    }
+
+    .lp-brand-text span {
+      color: var(--green)
+    }
+
+    .lp-brand-sub {
+      font-size: 10px;
+      color: #94a3b8;
+      font-weight: 600;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      margin-top: 1px
+    }
+
+    .lp-heading {
+      font-family: var(--display);
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.2;
+      letter-spacing: -.6px;
+      margin-bottom: 10px
+    }
+
+    .lp-heading em {
+      color: var(--green);
+      font-style: normal
+    }
+
+    .lp-desc {
+      font-size: 14.5px;
+      color: #64748b;
+      line-height: 1.65;
+      margin-bottom: 36px;
+      font-weight: 400
+    }
+
+    .role-seg {
+      display: flex;
+      background: var(--surface3);
+      border: 1px solid var(--border);
+      border-radius: var(--r2);
+      padding: 3px;
+      margin-bottom: 26px
+    }
+
+    .role-btn {
+      flex: 1;
+      padding: 9px 0;
+      border-radius: var(--r1);
+      border: none;
+      background: none;
+      font-family: var(--font);
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #64748b;
+      cursor: pointer;
+      transition: all .15s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px
+    }
+
+    .role-btn.active {
+      background: var(--surface);
+      color: var(--green);
+      box-shadow: var(--s1)
+    }
+
+    .demo-hint {
+      background: var(--green-l);
+      border: 1px solid var(--green-b);
+      border-radius: var(--r2);
+      padding: 12px 15px;
+      margin-bottom: 24px
+    }
+
+    .demo-hint-top {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--green-d);
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      margin-bottom: 5px
+    }
+
+    .demo-hint-creds {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: #166534;
+      line-height: 1.6
+    }
+
+    .field {
+      margin-bottom: 16px
+    }
+
+    .field-lbl {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #475569;
+      margin-bottom: 6px;
+      letter-spacing: .01em
+    }
+
+    .field-wrap {
+      position: relative
+    }
+
+    .field-prefix {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 15px;
+      pointer-events: none
+    }
+
+    .field-inp {
+      width: 100%;
+      height: 48px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--r2);
+      background: var(--surface);
+      padding: 0 14px 0 41px;
+      font-family: var(--font);
+      font-size: 14.5px;
+      color: var(--ink);
+      outline: none;
+      transition: all .15s
+    }
+
+    .field-inp:focus {
+      border-color: var(--green);
+      box-shadow: 0 0 0 3px rgba(22,163,74,.1)
+    }
+
+    .field-inp::placeholder {
+      color: #94a3b8
+    }
+
+    .login-err {
+      background: var(--red-l);
+      border: 1px solid var(--red-b);
+      border-radius: var(--r2);
+      padding: 10px 14px;
+      font-size: 13px;
+      color: var(--red);
+      margin-bottom: 14px;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      font-weight: 500
+    }
+
+    .login-err.show {
+      display: flex
+    }
+
+    .btn-signin {
+      width: 100%;
+      height: 50px;
+      background: var(--green);
+      border: none;
+      border-radius: var(--r2);
+      font-family: var(--font);
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+      cursor: pointer;
+      transition: all .15s;
+      letter-spacing: -.1px
+    }
+
+    .btn-signin:hover {
+      background: var(--green-d);
+      box-shadow: 0 4px 14px rgba(22,163,74,.28)
+    }
+
+    .btn-signin:active {
+      transform: translateY(1px)
+    }
+
+    .lp-right {
+      flex: 1;
+      background: linear-gradient(150deg, #14532d 0%, #166534 45%, #052e16 100%);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 60px 64px
+    }
+
+    .lp-right::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(circle at 1px 1px, rgba(255,255,255,.04) 1px, transparent 0);
+      background-size: 32px 32px
+    }
+
+    .lp-glow1 {
+      position: absolute;
+      top: -120px;
+      right: -80px;
+      width: 480px;
+      height: 480px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(134,239,172,.15) 0%, transparent 65%)
+    }
+
+    .lp-glow2 {
+      position: absolute;
+      bottom: -120px;
+      left: -80px;
+      width: 400px;
+      height: 400px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(134,239,172,.08) 0%, transparent 65%)
+    }
+
+    .lp-live {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      background: rgba(255,255,255,.1);
+      border: 1px solid rgba(255,255,255,.15);
+      border-radius: 20px;
+      padding: 7px 16px;
+      margin-bottom: 28px
+    }
+
+    .lp-live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #4ade80;
+      box-shadow: 0 0 0 0 rgba(74,222,128,.5);
+      animation: ripple 2s infinite
+    }
+
+    @keyframes ripple {
+      0% { box-shadow: 0 0 0 0 rgba(74,222,128,.5) }
+      70% { box-shadow: 0 0 0 9px rgba(74,222,128,0) }
+      100% { box-shadow: 0 0 0 0 rgba(74,222,128,0) }
+    }
+
+    .lp-live span {
+      font-size: 12px;
+      color: rgba(255,255,255,.75);
+      font-weight: 600;
+      letter-spacing: .06em
+    }
+
+    .lp-heading-r {
+      font-family: var(--display);
+      font-size: 46px;
+      font-weight: 800;
+      color: #fff;
+      line-height: 1.1;
+      letter-spacing: -1.5px;
+      margin-bottom: 16px
+    }
+
+    .lp-heading-r em {
+      font-style: italic;
+      font-weight: 400;
+      color: #86efac
+    }
+
+    .lp-desc-r {
+      font-size: 15px;
+      color: rgba(255,255,255,.55);
+      line-height: 1.75;
+      max-width: 420px;
+      margin-bottom: 48px
+    }
+
+    .lp-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: rgba(255,255,255,.07);
+      border: 1px solid rgba(255,255,255,.1);
+      border-radius: var(--r3);
+      overflow: hidden
+    }
+
+    .lp-stat {
+      padding: 22px 24px;
+      border-right: 1px solid rgba(255,255,255,.07)
+    }
+
+    .lp-stat:last-child {
+      border-right: none
+    }
+
+    .lp-stat-val {
+      font-family: var(--mono);
+      font-size: 36px;
+      font-weight: 500;
+      color: #fff;
+      line-height: 1;
+      margin-bottom: 6px
+    }
+
+    .lp-stat-val small {
+      font-size: 17px;
+      font-weight: 400;
+      opacity: .7
+    }
+
+    .lp-stat-lbl {
+      font-size: 12px;
+      color: rgba(255,255,255,.45);
+      font-weight: 400;
+      line-height: 1.4
+    }
+
+    .lp-sdg {
+      display: flex;
+      gap: 8px;
+      margin-top: 20px;
+      flex-wrap: wrap
+    }
+
+    .sdg-badge {
+      background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.12);
+      color: rgba(255,255,255,.6);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-family: var(--mono)
+    }
+
+    /* ═══════════ SHARED LAYOUT ═══════════ */
+    .sidebar {
+      width: var(--sidebar);
+      flex-shrink: 0;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden
+    }
+
+    .sb-top {
+      padding: 18px 18px 14px;
+      border-bottom: 1px solid var(--border)
+    }
+
+    .sb-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px
+    }
+
+    .sb-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--green);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      flex-shrink: 0
+    }
+
+    .sb-title {
+      font-family: var(--display);
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--ink);
+      letter-spacing: -.4px
+    }
+
+    .sb-title span {
+      color: var(--green)
+    }
+
+    .sb-sub {
+      font-size: 10px;
+      color: #94a3b8;
+      font-weight: 600;
+      margin-top: 1px;
+      letter-spacing: .04em
+    }
+
+    .nav {
+      flex: 1;
+      padding: 8px 10px;
+      overflow-y: auto
+    }
+
+    .nav-sec {
+      font-size: 10px;
+      font-weight: 800;
+      color: #cbd5e1;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      padding: 10px 10px 5px
+    }
+
+    .nav-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: var(--r2);
+      font-size: 13px;
+      font-weight: 500;
+      color: #64748b;
+      cursor: pointer;
+      transition: all .15s;
+      margin-bottom: 1px;
+      border: 1px solid transparent
+    }
+
+    .nav-row:hover {
+      background: var(--surface3);
+      color: var(--ink)
+    }
+
+    .nav-row.active {
+      background: var(--green-l);
+      color: var(--green);
+      font-weight: 700;
+      border-color: var(--green-b)
+    }
+
+    .nav-ico {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      flex-shrink: 0
+    }
+
+    .nav-row:not(.active) .nav-ico {
+      background: var(--surface3)
+    }
+
+    .nav-row.active .nav-ico {
+      background: var(--green-l)
+    }
+
+    .nav-badge {
+      margin-left: auto;
+      background: var(--red);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 10px;
+      font-family: var(--mono)
+    }
+
+    .sb-foot {
+      padding: 10px;
+      border-top: 1px solid var(--border)
+    }
+
+    .sb-user {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 10px;
+      border-radius: var(--r2);
+      background: var(--surface3);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: all .15s
+    }
+
+    .sb-user:hover {
+      border-color: var(--border2)
+    }
+
+    .sb-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--green), var(--green-d));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+      flex-shrink: 0
+    }
+
+    .sb-uname {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink2);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis
+    }
+
+    .sb-urole {
+      font-size: 10px;
+      color: var(--green);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      margin-top: 1px
+    }
+
+    .sb-logout {
+      background: none;
+      border: none;
+      color: #94a3b8;
+      cursor: pointer;
+      font-size: 15px;
+      padding: 4px;
+      border-radius: var(--r1);
+      transition: all .15s
+    }
+
+    .sb-logout:hover {
+      background: var(--red-l);
+      color: var(--red)
+    }
+
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden
+    }
+
+    .topbar {
+      height: 64px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 26px;
+      flex-shrink: 0
+    }
+
+    .tb-l {
+      display: flex;
+      flex-direction: column;
+      gap: 1px
+    }
+
+    .tb-title {
+      font-family: var(--display);
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--ink);
+      letter-spacing: -.4px
+    }
+
+    .tb-sub {
+      font-size: 12px;
+      color: #94a3b8;
+      font-weight: 400
+    }
+
+    .tb-r {
+      display: flex;
+      align-items: center;
+      gap: 8px
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 37px;
+      padding: 0 15px;
+      border-radius: var(--r2);
+      font-family: var(--font);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .15s;
+      border: none;
+      white-space: nowrap
+    }
+
+    .btn-primary {
+      background: var(--green);
+      color: #fff
+    }
+
+    .btn-primary:hover {
+      background: var(--green-d);
+      box-shadow: 0 4px 14px rgba(22,163,74,.28)
+    }
+
+    .btn-ghost {
+      background: var(--surface);
+      color: #475569;
+      border: 1.5px solid var(--border)
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--border2);
+      background: var(--surface3)
+    }
+
+    .btn-green {
+      background: var(--green);
+      color: #fff
+    }
+
+    .btn-green:hover {
+      background: var(--green-d);
+      box-shadow: 0 3px 10px rgba(22,163,74,.25)
+    }
+
+    .btn:disabled {
+      opacity: .5;
+      cursor: not-allowed
+    }
+
+    .content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 26px
+    }
+
+    /* ═══════════ PROGRESS BAR ═══════════ */
+    #pbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 2.5px;
+      background: linear-gradient(90deg, var(--green), var(--teal));
+      width: 0%;
+      transition: width .4s ease;
+      z-index: 9999;
+      opacity: 0
+    }
+
+    #pbar.on {
+      opacity: 1
+    }
+
+    /* ═══════════ TOAST ═══════════ */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: var(--ink);
+      color: #fff;
+      border-radius: var(--r3);
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13.5px;
+      font-weight: 500;
+      z-index: 9998;
+      transform: translateY(80px);
+      opacity: 0;
+      transition: all .3s cubic-bezier(.34,1.56,.64,1);
+      max-width: 380px;
+      box-shadow: var(--s3)
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1
+    }
+
+    .toast.success {
+      background: var(--ink)
+    }
+
+    .toast.info {
+      background: var(--ink2)
+    }
+
+    .toast.error {
+      background: #b91c1c
+    }
+
+    .toast-ico {
+      font-size: 17px
+    }
+
+    /* ═══════════ KPI CARDS ═══════════ */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 14px;
+      margin-bottom: 18px
+    }
+
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r3);
+      padding: 18px;
+      box-shadow: var(--s1);
+      transition: all .2s;
+      cursor: default;
+      position: relative;
+      overflow: hidden
+    }
+
+    .kpi:hover {
+      box-shadow: var(--s2);
+      transform: translateY(-1px)
+    }
+
+    .kpi::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px
+    }
+
+    .kpi.g::after { background: var(--green) }
+    .kpi.r::after { background: var(--red) }
+    .kpi.b::after { background: var(--blue) }
+    .kpi.a::after { background: var(--amber) }
+    .kpi.t::after { background: var(--teal) }
+    .kpi.p::after { background: var(--purple) }
+
+    .kpi-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 12px
+    }
+
+    .kpi-ico {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      background: var(--surface3)
+    }
+
+    .kpi-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 10px;
+      font-family: var(--mono)
+    }
+
+    .tg-nt { background: var(--green-l); color: var(--green-d) }
+    .tg-dn { background: var(--red-l); color: var(--red) }
+    .tg-up { background: var(--blue-l); color: var(--blue) }
+    .tg-am { background: var(--amber-l); color: #92400e }
+    .tg-tl { background: var(--teal-l); color: var(--teal) }
+
+    .kpi-val {
+      font-family: var(--mono);
+      font-size: 30px;
+      font-weight: 500;
+      color: var(--ink);
+      line-height: 1;
+      margin-bottom: 5px
+    }
+
+    .kpi-val sub {
+      font-size: 14px;
+      font-weight: 400;
+      color: #64748b
+    }
+
+    .kpi-lbl {
+      font-size: 12px;
+      color: #64748b;
+      font-weight: 400;
+      margin-bottom: 10px
+    }
+
+    .kpi-bar {
+      height: 4px;
+      background: var(--surface3);
+      border-radius: 2px;
+      overflow: hidden
+    }
+
+    .kpi-bar-f {
+      height: 100%;
+      background: var(--green);
+      border-radius: 2px;
+      transition: width .6s ease
+    }
+
+    /* ═══════════ PANELS ═══════════ */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r3);
+      box-shadow: var(--s1);
+      overflow: hidden
+    }
+
+    .panel-hd {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border)
+    }
+
+    .panel-hd-l {
+      display: flex;
+      flex-direction: column;
+      gap: 2px
+    }
+
+    .panel-ttl {
+      font-family: var(--display);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -.2px
+    }
+
+    .panel-stl {
+      font-size: 11.5px;
+      color: #94a3b8;
+      font-weight: 400
+    }
+
+    .bdg {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 10px;
+      font-family: var(--mono);
+      letter-spacing: .02em
+    }
+
+    .bdg-g { background: var(--green-l); color: var(--green-d) }
+    .bdg-r { background: var(--red-l); color: var(--red) }
+    .bdg-b { background: var(--blue-l); color: var(--blue) }
+    .bdg-a { background: var(--amber-l); color: #92400e }
+
+    .chip {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 8px;
+      font-family: var(--mono);
+      text-transform: uppercase;
+      letter-spacing: .04em
+    }
+
+    .ch-HIGH { background: var(--red-l); color: var(--red) }
+    .ch-MEDIUM { background: var(--amber-l); color: #92400e }
+    .ch-NORMAL { background: var(--green-l); color: var(--green-d) }
+
+    /* ═══════════ MAP ═══════════ */
+    #adminMap {
+      height: 340px;
+      border-radius: 0;
+      background: var(--surface3)
+    }
+
+    #driverMap {
+      height: 320px;
+      border-radius: 0;
+      background: var(--surface3)
+    }
+
+    .map-leg {
+      display: flex;
+      gap: 14px;
+      padding: 10px 18px;
+      flex-wrap: wrap;
+      border-top: 1px solid var(--border)
+    }
+
+    .leg-i {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      color: #64748b;
+      font-weight: 500
+    }
+
+    .leg-d {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0
+    }
+
+    .leg-l {
+      width: 20px;
+      height: 3px;
+      border-radius: 2px;
+      flex-shrink: 0
+    }
+
+    /* ═══════════ FLEET PANEL ═══════════ */
+    .fleet-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      padding: 14px 18px
+    }
+
+    .truck-card {
+      background: var(--surface3);
+      border: 1.5px solid var(--border);
+      border-radius: var(--r2);
+      padding: 14px;
+      transition: all .15s;
+      cursor: default;
+      position: relative;
+      overflow: hidden
+    }
+
+    .truck-card.active-truck {
+      border-color: var(--green);
+      background: var(--green-l)
+    }
+
+    .truck-card.inactive-truck {
+      border-color: var(--border);
+      opacity: .7
+    }
+
+    .truck-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 10px
+    }
+
+    .truck-ico { font-size: 24px }
+
+    .truck-status {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 8px;
+      font-family: var(--mono)
+    }
+
+    .truck-name {
+      font-family: var(--display);
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 3px
+    }
+
+    .truck-zone {
+      font-size: 11px;
+      color: #64748b;
+      margin-bottom: 8px
+    }
+
+    .truck-pbar-wrap { margin-bottom: 4px }
+
+    .truck-pbar-lbl {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10.5px;
+      color: #64748b;
+      margin-bottom: 4px
+    }
+
+    .truck-pbar {
+      height: 5px;
+      background: var(--border);
+      border-radius: 3px;
+      overflow: hidden
+    }
+
+    .truck-pbar-f {
+      height: 100%;
+      border-radius: 3px;
+      transition: width .5s ease
+    }
+
+    .truck-stops {
+      font-size: 11px;
+      color: #94a3b8;
+      margin-top: 6px;
+      font-family: var(--mono)
+    }
+
+    /* ═══════════ ANALYTICS SECTION ═══════════ */
+    .analytics-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 14px
+    }
+
+    .zone-table { padding: 0 18px 14px }
+
+    .zone-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border)
+    }
+
+    .zone-row:last-child { border-bottom: none }
+
+    .zone-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0
+    }
+
+    .zone-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      flex: 1
+    }
+
+    .zone-stats {
+      display: flex;
+      gap: 14px;
+      font-size: 11.5px;
+      color: #64748b;
+      font-family: var(--mono)
+    }
+
+    .zone-bar-wrap {
+      flex: 1;
+      height: 6px;
+      background: var(--surface3);
+      border-radius: 3px;
+      overflow: hidden
+    }
+
+    .zone-bar {
+      height: 100%;
+      border-radius: 3px;
+      transition: width .6s ease
+    }
+
+    /* ═══════════ FILL TIMELINE ═══════════ */
+    .timeline-wrap { padding: 14px 18px }
+
+    .timeline-chart {
+      position: relative;
+      height: 120px;
+      margin-top: 10px
+    }
+
+    .tl-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+      height: 100%;
+      padding: 0 4px
+    }
+
+    .tl-bar-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px
+    }
+
+    .tl-bar {
+      width: 100%;
+      border-radius: 3px 3px 0 0;
+      transition: height .5s ease;
+      min-height: 4px;
+      cursor: pointer
+    }
+
+    .tl-bar:hover { filter: brightness(1.1) }
+
+    .tl-lbl {
+      font-size: 9px;
+      color: #94a3b8;
+      font-family: var(--mono);
+      text-align: center;
+      white-space: nowrap
+    }
+
+    /* ═══════════ DASHBOARD GRID ═══════════ */
+    .dash-grid {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 14px
+    }
+
+    .rc {
+      display: flex;
+      flex-direction: column;
+      gap: 14px
+    }
+
+    /* ═══════════ ROUTE INTEL ═══════════ */
+    .ri-tbl { padding: 12px 18px }
+
+    .ri-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border)
+    }
+
+    .ri-row:last-child { border-bottom: none }
+
+    .ri-k {
+      font-size: 12.5px;
+      color: #64748b;
+      font-weight: 500
+    }
+
+    .ri-v {
+      font-size: 13px;
+      font-weight: 700;
+      font-family: var(--mono)
+    }
+
+    .ri-v.r { color: var(--red) }
+    .ri-v.g { color: var(--green) }
+    .ri-v.b { color: var(--blue) }
+
+    .cmp-wrap {
+      padding: 12px 18px;
+      border-top: 1px solid var(--border)
+    }
+
+    .cmp-lbl {
+      font-size: 11px;
+      font-weight: 700;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      margin-bottom: 10px
+    }
+
+    .cmp-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px
+    }
+
+    .cmp-row:last-child { margin-bottom: 0 }
+
+    .cmp-tag {
+      font-size: 11px;
+      font-weight: 700;
+      width: 56px;
+      flex-shrink: 0;
+      font-family: var(--mono)
+    }
+
+    .cmp-track {
+      flex: 1;
+      height: 6px;
+      background: var(--surface3);
+      border-radius: 3px;
+      overflow: hidden
+    }
+
+    .cmp-fill {
+      height: 100%;
+      border-radius: 3px;
+      transition: width .7s ease
+    }
+
+    .cmp-num {
+      font-size: 11.5px;
+      font-weight: 700;
+      font-family: var(--mono);
+      width: 52px;
+      text-align: right;
+      flex-shrink: 0
+    }
+
+    .stop-list {
+      max-height: 220px;
+      overflow-y: auto;
+      padding: 0 8px 8px
+    }
+
+    .stop-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 10px;
+      border-radius: var(--r2);
+      border: 1px solid var(--border);
+      margin-bottom: 6px;
+      background: var(--surface3)
+    }
+
+    .stop-seq {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 800;
+      flex-shrink: 0;
+      font-family: var(--mono)
+    }
+
+    .stop-inf { flex: 1; min-width: 0 }
+
+    .stop-area {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis
+    }
+
+    .stop-meta {
+      font-size: 10.5px;
+      color: #94a3b8;
+      margin-top: 1px
+    }
+
+    .stop-r {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0
+    }
+
+    .stop-pct {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700
+    }
+
+    .empty {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 32px;
+      gap: 8px;
+      color: #94a3b8
+    }
+
+    .empty-ico { font-size: 32px; opacity: .5 }
+
+    .empty-ttl {
+      font-size: 14px;
+      font-weight: 600;
+      color: #64748b
+    }
+
+    .empty-sub {
+      font-size: 12px;
+      text-align: center;
+      line-height: 1.5
+    }
+
+    /* ═══════════ DRIVER PAGE ═══════════ */
+    .dr-kpis {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 14px
+    }
+
+    .dr-kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r3);
+      padding: 16px 18px;
+      box-shadow: var(--s1);
+      position: relative;
+      overflow: hidden
+    }
+
+    .dr-kpi::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: var(--border)
+    }
+
+    .dr-kpi.red-top::after { background: var(--red) }
+    .dr-kpi.green-top::after { background: var(--green) }
+    .dr-kpi.blue-top::after { background: var(--blue) }
+
+    .dr-kpi-ico { font-size: 18px; margin-bottom: 8px }
+
+    .dr-kpi-val {
+      font-family: var(--mono);
+      font-size: 26px;
+      font-weight: 500;
+      color: var(--ink);
+      line-height: 1;
+      margin-bottom: 4px
+    }
+
+    .dr-kpi-lbl {
+      font-size: 11px;
+      color: #94a3b8;
+      font-weight: 400
+    }
+
+    .dr-grid {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 14px
+    }
+
+    .q-list {
+      max-height: 280px;
+      overflow-y: auto;
+      padding: 0 8px 8px
+    }
+
+    .prog-wrap {
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--border)
+    }
+
+    .prog-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #64748b;
+      margin-bottom: 8px
+    }
+
+    .prog-track {
+      height: 8px;
+      background: var(--surface3);
+      border-radius: 4px;
+      overflow: hidden
+    }
+
+    .prog-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--green), var(--teal));
+      border-radius: 4px;
+      transition: width .5s ease
+    }
+
+    .q-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 10px;
+      border-radius: var(--r2);
+      border: 1px solid var(--border);
+      margin-bottom: 6px;
+      background: var(--surface3);
+      transition: all .2s
+    }
+
+    .q-row.done {
+      background: var(--green-l);
+      border-color: var(--green-b);
+      opacity: .75
+    }
+
+    .q-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 800;
+      flex-shrink: 0;
+      font-family: var(--mono)
+    }
+
+    .q-inf { flex: 1; min-width: 0 }
+
+    .q-area {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis
+    }
+
+    .q-meta {
+      font-size: 10.5px;
+      color: #94a3b8;
+      margin-top: 1px;
+      display: flex;
+      gap: 6px;
+      align-items: center
+    }
+
+    .q-r {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0
+    }
+
+    .q-pct {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700
+    }
+
+    .q-btn {
+      border: none;
+      border-radius: var(--r1);
+      font-family: var(--font);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 5px 12px;
+      transition: all .15s
+    }
+
+    .q-btn.pend {
+      background: var(--green);
+      color: #fff
+    }
+
+    .q-btn.pend:hover {
+      background: var(--green-d);
+      color: #fff
+    }
+
+    .q-btn.coll {
+      background: var(--green-l);
+      color: var(--green-d);
+      cursor: not-allowed
+    }
+
+    /* ═══════════ LIVE PULSE ═══════════ */
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--green);
+      font-family: var(--mono)
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      animation: ripple 2s infinite
+    }
+
+    /* ═══════════ ALERTS PANEL ═══════════ */
+    .alert-list {
+      padding: 8px 14px 14px;
+      max-height: 200px;
+      overflow-y: auto
+    }
+
+    .alert-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: var(--r2);
+      border: 1px solid var(--border);
+      margin-bottom: 6px;
+      background: var(--surface3)
+    }
+
+    .alert-ico {
+      font-size: 16px;
+      flex-shrink: 0;
+      margin-top: 1px
+    }
+
+    .alert-msg {
+      font-size: 12.5px;
+      color: var(--ink);
+      font-weight: 500;
+      line-height: 1.4
+    }
+
+    .alert-time {
+      font-size: 10px;
+      color: #94a3b8;
+      margin-top: 2px;
+      font-family: var(--mono)
+    }
+
+    .alert-row.a-high { background: var(--red-l); border-color: var(--red-b) }
+    .alert-row.a-info { background: var(--blue-l); border-color: var(--blue-b) }
+    .alert-row.a-ok { background: var(--green-l); border-color: var(--green-b) }
+
+    /* ═══════════ FAIRNESS CHART ═══════════ */
+    .fairness-wrap { padding: 14px 18px }
+
+    .fairness-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px
+    }
+
+    .fairness-row:last-child { margin-bottom: 0 }
+
+    .f-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+      width: 90px;
+      flex-shrink: 0
+    }
+
+    .f-bar-wrap {
+      flex: 1;
+      height: 8px;
+      background: var(--surface3);
+      border-radius: 4px;
+      overflow: hidden
+    }
+
+    .f-bar {
+      height: 100%;
+      border-radius: 4px;
+      transition: width .7s ease
+    }
+
+    .f-val {
+      font-size: 11.5px;
+      font-weight: 700;
+      font-family: var(--mono);
+      width: 38px;
+      text-align: right;
+      flex-shrink: 0
+    }
+
+    /* ═══════════ PREDICTION ACCURACY ═══════════ */
+    .acc-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      padding: 14px 18px
+    }
+
+    .acc-item {
+      background: var(--surface3);
+      border: 1px solid var(--border);
+      border-radius: var(--r2);
+      padding: 12px
+    }
+
+    .acc-item-lbl {
+      font-size: 11px;
+      color: #64748b;
+      margin-bottom: 5px;
+      font-weight: 500
+    }
+
+    .acc-item-val {
+      font-family: var(--mono);
+      font-size: 22px;
+      font-weight: 500;
+      color: var(--ink)
+    }
+
+    .acc-item-val span {
+      font-size: 13px;
+      color: #94a3b8
+    }
+
+    .acc-item-sub {
+      font-size: 10.5px;
+      color: var(--green);
+      margin-top: 2px;
+      font-weight: 600
+    }
+
+    /* ═══════════ SCROLLBAR ═══════════ */
+    ::-webkit-scrollbar { width: 4px; height: 4px }
+    ::-webkit-scrollbar-track { background: transparent }
+    ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px }
+  </style>
+</head>
+
+<body>
+
+  <div id="pbar"></div>
+  <div class="toast" id="toast">
+    <span class="toast-ico" id="toastIco">✅</span>
+    <span id="toastTxt"></span>
+  </div>
+
+  <!-- ════════════ LOGIN ════════════ -->
+  <div class="page active" id="loginPage">
+    <div class="lp-left">
+      <div class="lp-brand">
+        <div class="lp-brand-icon">♻️</div>
+        <div>
+          <div class="lp-brand-text">SmartRoute<span>AI</span></div>
+          <div class="lp-brand-sub">Amravati Municipal Corporation</div>
+        </div>
+      </div>
+      <div class="lp-heading">Route smarter.<br><em>Waste less.</em></div>
+      <div class="lp-desc">AI-powered waste collection platform — optimizing routes, predicting fill levels, and
+        reducing carbon emissions across Amravati city.</div>
+      <div class="role-seg">
+        <button class="role-btn active" id="tabA" onclick="setRole('admin')">🏛️ Administrator</button>
+        <button class="role-btn" id="tabD" onclick="setRole('driver')">🚛 Driver</button>
+      </div>
+      <div class="demo-hint">
+        <div class="demo-hint-top">Demo Credentials</div>
+        <div class="demo-hint-creds" id="demoCreds">admin@smartroute.in / admin123</div>
+      </div>
+      <div id="loginErr" class="login-err">⚠️ Invalid email or password. Try again.</div>
+      <div class="field">
+        <label class="field-lbl">Email Address</label>
+        <div class="field-wrap"><span class="field-prefix">📧</span><input class="field-inp" id="eml" type="email"
+            placeholder="you@smartroute.in" onkeydown="if(event.key==='Enter')doLogin()" /></div>
+      </div>
+      <div class="field">
+        <label class="field-lbl">Password</label>
+        <div class="field-wrap"><span class="field-prefix">🔒</span><input class="field-inp" id="pwd" type="password"
+            placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()" /></div>
+      </div>
+      <button class="btn-signin" id="signBtn" onclick="doLogin()">Sign In to Dashboard →</button>
+    </div>
+    <div class="lp-right">
+      <div class="lp-glow1"></div>
+      <div class="lp-glow2"></div>
+      <div class="lp-live">
+        <div class="lp-live-dot"></div>
+        <span>LIVE MONITORING · 15 BINS TRACKED</span>
+      </div>
+      <div class="lp-heading-r">Intelligent<br>Waste <em>Collection</em><br>For Amravati</div>
+      <div class="lp-desc-r">Real-time bin monitoring, ML-powered fill prediction, and multi-truck route optimization —
+        reducing fuel, emissions, and service gaps.</div>
+      <div class="lp-stats">
+        <div class="lp-stat">
+          <div class="lp-stat-val">28<small>%</small></div>
+          <div class="lp-stat-lbl">Avg Fuel Saved per Route</div>
+        </div>
+        <div class="lp-stat">
+          <div class="lp-stat-val">3<small> zones</small></div>
+          <div class="lp-stat-lbl">N / S / E Collection Zones</div>
+        </div>
+        <div class="lp-stat">
+          <div class="lp-stat-val">94<small>%</small></div>
+          <div class="lp-stat-lbl">Fill Prediction Accuracy</div>
+        </div>
+      </div>
+      <div class="lp-sdg">
+        <div class="sdg-badge">SDG 11 · Sustainable Cities</div>
+        <div class="sdg-badge">SDG 13 · Climate Action</div>
+        <div class="sdg-badge">SDG 3 · Good Health</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════ ADMIN ════════════ -->
+  <div class="page" id="adminPage">
+    <div class="sidebar">
+      <div class="sb-top">
+        <div class="sb-logo">
+          <div class="sb-mark">♻️</div>
+          <div>
+            <div class="sb-title">SmartRoute<span>AI</span></div>
+            <div class="sb-sub">Amravati Municipal Corp.</div>
+          </div>
+        </div>
+      </div>
+      <nav class="nav">
+        <div class="nav-sec">Overview</div>
+        <div class="nav-row active" id="nav-city" onclick="navSet(this);showAdminTab('city')">
+          <div class="nav-ico">🗺️</div>City Overview
+          <span class="nav-badge" id="urgPill">—</span>
+        </div>
+        <div class="nav-row" id="nav-fleet" onclick="navSet(this);showAdminTab('fleet')">
+          <div class="nav-ico">🚛</div>Fleet Status
+        </div>
+        <div class="nav-row" id="nav-analytics" onclick="navSet(this);showAdminTab('analytics')">
+          <div class="nav-ico">📊</div>Analytics
+        </div>
+        <div class="nav-row" id="nav-alerts" onclick="navSet(this);showAdminTab('alerts')">
+          <div class="nav-ico">🔔</div>Alerts
+          <span class="nav-badge" id="alertPill">0</span>
+        </div>
+        <div class="nav-sec">Management</div>
+        <div class="nav-row" id="nav-bins" onclick="navSet(this);showAdminTab('bins')">
+          <div class="nav-ico">🗑️</div>Bin Registry
+        </div>
+        <div class="nav-row" id="nav-reports" onclick="navSet(this);showAdminTab('reports')">
+          <div class="nav-ico">📄</div>Reports
+        </div>
+        <div class="nav-row" id="nav-settings" onclick="navSet(this);showAdminTab('settings')">
+          <div class="nav-ico">⚙️</div>Settings
+        </div>
+      </nav>
+      <div class="sb-foot">
+        <div class="sb-user" onclick="logout()">
+          <div class="sb-avatar" id="aAvatar">A</div>
+          <div style="flex:1;min-width:0">
+            <div class="sb-uname" id="aName">Administrator</div>
+            <div class="sb-urole">Administrator</div>
+          </div>
+          <button class="sb-logout" title="Logout">⏻</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="main">
+      <div class="topbar">
+        <div class="tb-l">
+          <div class="tb-title" id="adminTabTitle">City Overview</div>
+          <div class="tb-sub">Amravati &nbsp;—&nbsp; <span class="live-badge"><span class="live-dot"></span>LIVE</span>
+            &nbsp;·&nbsp; <span id="clockEl"></span></div>
+        </div>
+        <div class="tb-r">
+          <button class="btn btn-ghost" onclick="runSim()">🔄 Simulate 24h</button>
+          <button class="btn btn-primary" id="routeBtn" onclick="runRoute()">🧭 Generate AI Route</button>
+        </div>
+      </div>
+
+      <div class="content">
+
+        <!-- ── CITY TAB ── -->
+        <div id="tab-city">
+          <div class="kpi-grid">
+            <div class="kpi g">
+              <div class="kpi-top">
+                <div class="kpi-ico">🗑️</div>
+                <div class="kpi-tag tg-nt">15 total</div>
+              </div>
+              <div class="kpi-val">15</div>
+              <div class="kpi-lbl">Smart Bins Monitored</div>
+              <div class="kpi-bar">
+                <div class="kpi-bar-f" style="width:100%;background:var(--green)"></div>
+              </div>
+            </div>
+            <div class="kpi r">
+              <div class="kpi-top">
+                <div class="kpi-ico">🚨</div>
+                <div class="kpi-tag tg-dn" id="kUrgTag">—</div>
+              </div>
+              <div class="kpi-val" id="kUrg">—<sub> bins</sub></div>
+              <div class="kpi-lbl">High Priority</div>
+              <div class="kpi-bar">
+                <div class="kpi-bar-f" id="kbUrg" style="width:0%;background:var(--red)"></div>
+              </div>
+            </div>
+            <div class="kpi b">
+              <div class="kpi-top">
+                <div class="kpi-ico">📍</div>
+                <div class="kpi-tag tg-up">AI Optimized</div>
+              </div>
+              <div class="kpi-val" id="kDist">—<sub>km</sub></div>
+              <div class="kpi-lbl">Total Fleet Distance</div>
+              <div class="kpi-bar">
+                <div class="kpi-bar-f" id="kbDist" style="width:0%;background:var(--blue)"></div>
+              </div>
+            </div>
+            <div class="kpi a">
+              <div class="kpi-top">
+                <div class="kpi-ico">⛽</div>
+                <div class="kpi-tag tg-am">▲ Saved</div>
+              </div>
+              <div class="kpi-val" id="kFuel">—<sub>%</sub></div>
+              <div class="kpi-lbl">Fuel Efficiency</div>
+              <div class="kpi-bar">
+                <div class="kpi-bar-f" id="kbFuel" style="width:0%;background:var(--amber)"></div>
+              </div>
+            </div>
+            <div class="kpi t">
+              <div class="kpi-top">
+                <div class="kpi-ico">🌿</div>
+                <div class="kpi-tag tg-tl">▲ Reduced</div>
+              </div>
+              <div class="kpi-val" id="kCo2">—<sub>%</sub></div>
+              <div class="kpi-lbl">CO₂ Reduced</div>
+              <div class="kpi-bar">
+                <div class="kpi-bar-f" id="kbCo2" style="width:0%;background:var(--teal)"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="dash-grid">
+            <div class="panel">
+              <div class="panel-hd">
+                <div class="panel-hd-l">
+                  <div class="panel-ttl">Live Bin Map — Amravati City</div>
+                  <div class="panel-stl">15 monitored bins · 3 collection zones · Color-coded by fill level</div>
+                </div>
+                <div class="bdg bdg-g"><span
+                    style="width:6px;height:6px;border-radius:50%;background:var(--green);display:inline-block;margin-right:4px"></span>LIVE
+                </div>
+              </div>
+              <div id="adminMap"></div>
+              <div class="map-leg">
+                <div class="leg-i">
+                  <div class="leg-d" style="background:#ef4444"></div>High (≥80%)
+                </div>
+                <div class="leg-i">
+                  <div class="leg-d" style="background:#f59e0b"></div>Medium (55–79%)
+                </div>
+                <div class="leg-i">
+                  <div class="leg-d" style="background:#16a34a"></div>Normal (&lt;55%)
+                </div>
+                <div class="leg-i">
+                  <div class="leg-l" style="background:#1e293b"></div>AI Route Path
+                </div>
+                <div class="leg-i">
+                  <div class="leg-d" style="background:#3b82f6;border-radius:3px;width:11px;height:11px"></div>Depot
+                </div>
+              </div>
+            </div>
+
+            <div class="rc">
+              <div class="panel">
+                <div class="panel-hd">
+                  <div class="panel-hd-l">
+                    <div class="panel-ttl">Route Intelligence</div>
+                    <div class="panel-stl">Multi-truck Nearest Neighbor TSP</div>
+                  </div>
+                  <div class="bdg bdg-b">AI</div>
+                </div>
+                <div class="ri-tbl">
+                  <div class="ri-row"><span class="ri-k">Algorithm</span><span class="ri-v"
+                      style="font-size:11px;color:#94a3b8">NN-TSP + Capacity VRP</span></div>
+                  <div class="ri-row"><span class="ri-k">Baseline Route</span><span class="ri-v r" id="riBase">—</span>
+                  </div>
+                  <div class="ri-row"><span class="ri-k">Optimized Route</span><span class="ri-v g" id="riOpt">—</span>
+                  </div>
+                  <div class="ri-row"><span class="ri-k">Improvement</span><span class="ri-v g" id="riImpr">—</span>
+                  </div>
+                  <div class="ri-row"><span class="ri-k">Trucks Deployed</span><span class="ri-v b" id="riTrucks">— /
+                      3</span></div>
+                </div>
+                <div class="cmp-wrap">
+                  <div class="cmp-lbl">Route Comparison</div>
+                  <div class="cmp-row">
+                    <div class="cmp-tag" style="color:var(--red)">Baseline</div>
+                    <div class="cmp-track">
+                      <div class="cmp-fill" id="cmpBase" style="width:100%;background:#fecaca"></div>
+                    </div>
+                    <div class="cmp-num" id="cmpBaseN" style="color:var(--red)">— km</div>
+                  </div>
+                  <div class="cmp-row">
+                    <div class="cmp-tag" style="color:var(--green)">AI Route</div>
+                    <div class="cmp-track">
+                      <div class="cmp-fill" id="cmpOpt" style="width:0%;background:var(--green)"></div>
+                    </div>
+                    <div class="cmp-num" id="cmpOptN" style="color:var(--green)">— km</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel" style="flex:1">
+                <div class="panel-hd">
+                  <div class="panel-ttl">Collection Stops</div>
+                  <div class="bdg bdg-a" id="stopsBdg">0 stops</div>
+                </div>
+                <div class="stop-list" id="adminStops">
+                  <div class="empty">
+                    <div class="empty-ico">🧭</div>
+                    <div class="empty-ttl">No route generated yet</div>
+                    <div class="empty-sub">Click "Generate AI Route" to begin</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── FLEET TAB ── -->
+        <div id="tab-fleet" style="display:none">
+          <div class="kpi-grid">
+            <div class="kpi g">
+              <div class="kpi-top">
+                <div class="kpi-ico">🚛</div>
+                <div class="kpi-tag tg-nt">3 trucks</div>
+              </div>
+              <div class="kpi-val">3</div>
+              <div class="kpi-lbl">Total Fleet Size</div>
+              <div class="kpi-bar">
+                <div class="kpi-bar-f" style="width:100%;background:var(--green)"></div>
+              </div>
+            </div>
+            <div class="kpi b">
+              <div class="kpi-top">
+                <div class="kpi-ico">✅</div>
+                <div class="kpi-tag tg-up">Active</div>
+              </div>
+              <div class="kpi-val" id="fActive">—</div>
+              <div class="kpi-lbl">Trucks on Route</div>
+              <div class="kpi-bar">
+                <div class="kpi-bar-f" id="fActivBar" style="width:0%;background:var(--blue)"></div>
+              </div>
+            </div>
+            <div class="kpi a">
+              <div class="kpi-top">
+                <div class="kpi-ico">📦</div>
+                <div class="kpi-tag tg-am">Avg Load</div>
+              </div>
+              <div class="kpi-val" id="fLoad">—<sub>kg</sub></div>
+              <div class="kpi-lbl">Total Waste Collected</div>
+              <div class="kpi-bar">
+                <div class="kpi-bar-f" id="fLoadBar" style="width:0%;background:var(--amber)"></div>
+              </div>
+            </div>
+            <div class="kpi t">
+              <div class="kpi-top">
+                <div class="kpi-ico">🏁</div>
+                <div class="kpi-tag tg-tl">Done</div>
+              </div>
+              <div class="kpi-val" id="fDone">—</div>
+              <div class="kpi-lbl">Bins Collected Today</div>
+              <div class="kpi-bar">
+                <div class="kpi-bar-f" id="fDoneBar" style="width:0%;background:var(--teal)"></div>
+              </div>
+            </div>
+            <div class="kpi r">
+              <div class="kpi-top">
+                <div class="kpi-ico">⛽</div>
+                <div class="kpi-tag tg-dn">Consumed</div>
+              </div>
+              <div class="kpi-val" id="fFuel">—<sub>L</sub></div>
+              <div class="kpi-lbl">Est. Fuel Used</div>
+              <div class="kpi-bar">
+                <div class="kpi-bar-f" id="fFuelBar" style="width:0%;background:var(--red)"></div>
+              </div>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+            <div class="panel">
+              <div class="panel-hd">
+                <div class="panel-ttl">Fleet Assignment — 3 Zones</div>
+                <div class="panel-stl">North · South · East coverage</div>
+              </div>
+              <div class="fleet-grid" id="fleetCards"></div>
+            </div>
+            <div class="panel">
+              <div class="panel-hd">
+                <div class="panel-ttl">Zone Coverage Fairness</div>
+                <div class="panel-stl">Service equity across all zones</div>
+              </div>
+              <div class="fairness-wrap" id="fairnessWrap"></div>
+              <div class="panel-hd" style="border-top:1px solid var(--border);border-bottom:none;padding-top:10px">
+                <div class="panel-ttl" style="font-size:12px">Fill Level Forecast (24h)</div>
+              </div>
+              <div class="timeline-wrap">
+                <div class="tl-bars" id="timelineBars"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── ANALYTICS TAB ── -->
+        <div id="tab-analytics" style="display:none">
+          <div class="kpi-grid">
+            <div class="kpi g">
+              <div class="kpi-top">
+                <div class="kpi-ico">📈</div>
+                <div class="kpi-tag tg-nt">ML Model</div>
+              </div>
+              <div class="kpi-val">94<sub>%</sub></div>
+              <div class="kpi-lbl">Prediction Accuracy</div>
+              <div class="kpi-bar">
+                <div class="kpi-bar-f" style="width:94%;background:var(--green)"></div>
+              </div>
+            </div>
+            <div class="kpi b">
+              <div class="kpi-top">
+                <div class="kpi-ico">🗺️</div>
+                <div class="kpi-tag tg-up">3 zones</div>
+              </div>
+              <div class="kpi-val" id="aCoverage">100<sub>%</sub></div>
+              <div class="kpi-lbl">Area Coverage</div>
+              <div class="kpi-bar">
+                <div class="kpi-bar-f" style="width:100%;background:var(--blue)"></div>
+              </div>
+            </div>
+            <div class="kpi a">
+              <div class="kpi-top">
+                <div class="kpi-ico">⏱️</div>
+                <div class="kpi-tag tg-am">Saved</div>
+              </div>
+              <div class="kpi-val" id="aTimeSaved">—<sub>min</sub></div>
+              <div class="kpi-lbl">Time Saved / Route</div>
+              <div class="kpi-bar">
+                <div class="kpi-bar-f" id="aTimeBar" style="width:0%;background:var(--amber)"></div>
+              </div>
+            </div>
+            <div class="kpi t">
+              <div class="kpi-top">
+                <div class="kpi-ico">🌿</div>
+                <div class="kpi-tag tg-tl">CO₂</div>
+              </div>
+              <div class="kpi-val" id="aCo2Total">—<sub>kg</sub></div>
+              <div class="kpi-lbl">CO₂ Saved (est.)</div>
+              <div class="kpi-bar">
+                <div class="kpi-bar-f" id="aCo2Bar" style="width:0%;background:var(--teal)"></div>
+              </div>
+            </div>
+            <div class="kpi r">
+              <div class="kpi-top">
+                <div class="kpi-ico">💰</div>
+                <div class="kpi-tag tg-dn">Cost</div>
+              </div>
+              <div class="kpi-val" id="aCost">—<sub>₹</sub></div>
+              <div class="kpi-lbl">Est. Cost Saved / Day</div>
+              <div class="kpi-bar">
+                <div class="kpi-bar-f" id="aCostBar" style="width:0%;background:var(--red)"></div>
+              </div>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+            <div class="panel">
+              <div class="panel-hd">
+                <div class="panel-ttl">Zone-wise Bin Analysis</div>
+                <div class="panel-stl">Fill distribution per zone</div>
+              </div>
+              <div class="zone-table" id="zoneTable"></div>
+            </div>
+            <div class="panel">
+              <div class="panel-hd">
+                <div class="panel-ttl">ML Prediction Stats</div>
+                <div class="panel-stl">Random Forest model performance</div>
+              </div>
+              <div class="acc-grid" id="mlStats"></div>
+            </div>
+          </div>
+          <div style="margin-top:14px" class="panel">
+            <div class="panel-hd">
+              <div class="panel-ttl">Bin Type Fill Rates</div>
+              <div class="panel-stl">Average fill velocity by bin category</div>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:0;padding:16px 18px;gap:12px"
+              id="typeStats"></div>
+          </div>
+        </div>
+
+        <!-- ── ALERTS TAB ── -->
+        <div id="tab-alerts" style="display:none">
+          <div style="display:grid;grid-template-columns:1fr 340px;gap:14px">
+            <div class="panel">
+              <div class="panel-hd">
+                <div class="panel-ttl">Live Alerts Feed</div>
+                <div class="panel-stl">Auto-generated from ML predictions</div>
+              </div>
+              <div class="alert-list" style="max-height:450px" id="alertList"></div>
+            </div>
+            <div class="panel">
+              <div class="panel-hd">
+                <div class="panel-ttl">Alert Summary</div>
+              </div>
+              <div style="padding:14px 18px" id="alertSummary"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── BIN REGISTRY TAB ── -->
+        <div id="tab-bins" style="display:none">
+          <div class="panel">
+            <div class="panel-hd">
+              <div class="panel-hd-l">
+                <div class="panel-ttl">Bin Registry — All 15 Bins</div>
+                <div class="panel-stl">Live fill status · Click any row to see details</div>
+              </div>
+              <div style="display:flex;gap:8px">
+                <select id="binFilterZone" onchange="renderBinRegistry()"
+                  style="height:34px;border:1.5px solid var(--border);border-radius:var(--r2);padding:0 10px;font-family:var(--font);font-size:13px;color:var(--ink);background:var(--surface);outline:none">
+                  <option value="">All Zones</option>
+                  <option value="North">North</option>
+                  <option value="South">South</option>
+                  <option value="East">East</option>
+                </select>
+                <select id="binFilterUrgency" onchange="renderBinRegistry()"
+                  style="height:34px;border:1.5px solid var(--border);border-radius:var(--r2);padding:0 10px;font-family:var(--font);font-size:13px;color:var(--ink);background:var(--surface);outline:none">
+                  <option value="">All Status</option>
+                  <option value="HIGH">High Priority</option>
+                  <option value="MEDIUM">Medium</option>
+                  <option value="NORMAL">Normal</option>
+                </select>
+              </div>
+            </div>
+            <div style="overflow-x:auto">
+              <table style="width:100%;border-collapse:collapse;font-size:13px" id="binTable">
+                <thead>
+                  <tr style="background:var(--surface3);border-bottom:1px solid var(--border)">
+                    <th style="padding:10px 16px;text-align:left;font-size:11px;font-weight:800;color:#64748b;letter-spacing:.06em;text-transform:uppercase">Bin ID</th>
+                    <th style="padding:10px 16px;text-align:left;font-size:11px;font-weight:800;color:#64748b;letter-spacing:.06em;text-transform:uppercase">Area</th>
+                    <th style="padding:10px 16px;text-align:left;font-size:11px;font-weight:800;color:#64748b;letter-spacing:.06em;text-transform:uppercase">Zone</th>
+                    <th style="padding:10px 16px;text-align:left;font-size:11px;font-weight:800;color:#64748b;letter-spacing:.06em;text-transform:uppercase">Type</th>
+                    <th style="padding:10px 16px;text-align:left;font-size:11px;font-weight:800;color:#64748b;letter-spacing:.06em;text-transform:uppercase">Fill Level</th>
+                    <th style="padding:10px 16px;text-align:left;font-size:11px;font-weight:800;color:#64748b;letter-spacing:.06em;text-transform:uppercase">Est. Volume</th>
+                    <th style="padding:10px 16px;text-align:left;font-size:11px;font-weight:800;color:#64748b;letter-spacing:.06em;text-transform:uppercase">Status</th>
+                    <th style="padding:10px 16px;text-align:left;font-size:11px;font-weight:800;color:#64748b;letter-spacing:.06em;text-transform:uppercase">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="binTbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── REPORTS TAB ── -->
+        <div id="tab-reports" style="display:none">
+          <div class="kpi-grid">
+            <div class="kpi g">
+              <div class="kpi-top"><div class="kpi-ico">🗑️</div><div class="kpi-tag tg-nt">Today</div></div>
+              <div class="kpi-val" id="rTotalBins">15</div>
+              <div class="kpi-lbl">Total Bins Tracked</div>
+              <div class="kpi-bar"><div class="kpi-bar-f" style="width:100%;background:var(--green)"></div></div>
+            </div>
+            <div class="kpi b">
+              <div class="kpi-top"><div class="kpi-ico">✅</div><div class="kpi-tag tg-up">Collected</div></div>
+              <div class="kpi-val" id="rCollected">0</div>
+              <div class="kpi-lbl">Bins Collected Today</div>
+              <div class="kpi-bar"><div class="kpi-bar-f" id="rCollBar" style="width:0%;background:var(--blue)"></div></div>
+            </div>
+            <div class="kpi a">
+              <div class="kpi-top"><div class="kpi-ico">⚖️</div><div class="kpi-tag tg-am">Waste</div></div>
+              <div class="kpi-val" id="rWaste">—<sub>kg</sub></div>
+              <div class="kpi-lbl">Total Waste Collected</div>
+              <div class="kpi-bar"><div class="kpi-bar-f" id="rWasteBar" style="width:0%;background:var(--amber)"></div></div>
+            </div>
+            <div class="kpi t">
+              <div class="kpi-top"><div class="kpi-ico">🛣️</div><div class="kpi-tag tg-tl">Distance</div></div>
+              <div class="kpi-val" id="rDist">—<sub>km</sub></div>
+              <div class="kpi-lbl">Total Distance Covered</div>
+              <div class="kpi-bar"><div class="kpi-bar-f" id="rDistBar" style="width:0%;background:var(--teal)"></div></div>
+            </div>
+            <div class="kpi r">
+              <div class="kpi-top"><div class="kpi-ico">💰</div><div class="kpi-tag tg-dn">Savings</div></div>
+              <div class="kpi-val" id="rSavings">—<sub>₹</sub></div>
+              <div class="kpi-lbl">Cost Saved vs Baseline</div>
+              <div class="kpi-bar"><div class="kpi-bar-f" id="rSavBar" style="width:0%;background:var(--red)"></div></div>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:0">
+            <div class="panel">
+              <div class="panel-hd">
+                <div class="panel-ttl">Daily Collection Report</div>
+                <div class="panel-stl">Per-driver breakdown</div>
+              </div>
+              <div style="padding:14px 18px" id="reportDriverTable"></div>
+            </div>
+            <div class="panel">
+              <div class="panel-hd">
+                <div class="panel-ttl">Zone Performance</div>
+                <div class="panel-stl">Fill clearance efficiency</div>
+              </div>
+              <div style="padding:14px 18px" id="reportZoneTable"></div>
+            </div>
+          </div>
+          <div class="panel" style="margin-top:14px">
+            <div class="panel-hd">
+              <div class="panel-ttl">Weekly Trend (Last 7 Days)</div>
+              <div class="panel-stl">Simulated historical data</div>
+            </div>
+            <div style="padding:16px 18px;display:grid;grid-template-columns:repeat(7,1fr);gap:8px" id="weeklyChart"></div>
+          </div>
+        </div>
+
+        <!-- ── SETTINGS TAB ── -->
+        <div id="tab-settings" style="display:none">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+            <div class="panel">
+              <div class="panel-hd">
+                <div class="panel-ttl">Route Configuration</div>
+                <div class="panel-stl">Optimizer parameters</div>
+              </div>
+              <div style="padding:16px 18px;display:flex;flex-direction:column;gap:14px">
+                <div>
+                  <div style="font-size:12px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px">Truck Capacity (kg)</div>
+                  <input type="number" id="sTruckCap" value="300" min="100" max="1000"
+                    style="width:100%;height:42px;border:1.5px solid var(--border);border-radius:var(--r2);padding:0 12px;font-family:var(--mono);font-size:15px;color:var(--ink);background:var(--surface);outline:none"
+                    oninput="settingChanged()" />
+                </div>
+                <div>
+                  <div style="font-size:12px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px">HIGH Priority Threshold (%)</div>
+                  <input type="number" id="sHighThresh" value="80" min="50" max="95"
+                    style="width:100%;height:42px;border:1.5px solid var(--border);border-radius:var(--r2);padding:0 12px;font-family:var(--mono);font-size:15px;color:var(--ink);background:var(--surface);outline:none"
+                    oninput="settingChanged()" />
+                  <div style="font-size:11px;color:#94a3b8;margin-top:4px">Bins above this % are marked HIGH urgency</div>
+                </div>
+                <div>
+                  <div style="font-size:12px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px">MEDIUM Priority Threshold (%)</div>
+                  <input type="number" id="sMedThresh" value="55" min="30" max="80"
+                    style="width:100%;height:42px;border:1.5px solid var(--border);border-radius:var(--r2);padding:0 12px;font-family:var(--mono);font-size:15px;color:var(--ink);background:var(--surface);outline:none"
+                    oninput="settingChanged()" />
+                  <div style="font-size:11px;color:#94a3b8;margin-top:4px">Bins above this % (but below HIGH) are marked MEDIUM</div>
+                </div>
+                <div>
+                  <div style="font-size:12px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px">Auto-Refresh Interval</div>
+                  <select id="sRefresh"
+                    style="width:100%;height:42px;border:1.5px solid var(--border);border-radius:var(--r2);padding:0 12px;font-family:var(--font);font-size:14px;color:var(--ink);background:var(--surface);outline:none"
+                    onchange="settingChanged()">
+                    <option value="30">Every 30 seconds</option>
+                    <option value="60">Every 1 minute</option>
+                    <option value="120">Every 2 minutes</option>
+                    <option value="0">Disabled</option>
+                  </select>
+                </div>
+                <button onclick="saveSettings()"
+                  style="height:44px;background:var(--green);color:#fff;border:none;border-radius:var(--r2);font-family:var(--font);font-size:14px;font-weight:700;cursor:pointer;transition:all .15s"
+                  onmouseover="this.style.background='var(--green-d)'" onmouseout="this.style.background='var(--green)'">💾 Save Settings</button>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:14px">
+              <div class="panel">
+                <div class="panel-hd">
+                  <div class="panel-ttl">Depot Location</div>
+                  <div class="panel-stl">Municipal Corporation Amravati</div>
+                </div>
+                <div style="padding:16px 18px;display:flex;flex-direction:column;gap:10px">
+                  <div>
+                    <div style="font-size:12px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px">Depot Name</div>
+                    <input type="text" value="Municipal Depot — Amravati MC"
+                      style="width:100%;height:42px;border:1.5px solid var(--border);border-radius:var(--r2);padding:0 12px;font-family:var(--font);font-size:14px;color:var(--ink);background:var(--surface);outline:none" />
+                  </div>
+                  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+                    <div>
+                      <div style="font-size:12px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px">Latitude</div>
+                      <input type="text" value="20.9374"
+                        style="width:100%;height:42px;border:1.5px solid var(--border);border-radius:var(--r2);padding:0 12px;font-family:var(--mono);font-size:14px;color:var(--ink);background:var(--surface);outline:none" />
+                    </div>
+                    <div>
+                      <div style="font-size:12px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px">Longitude</div>
+                      <input type="text" value="77.7796"
+                        style="width:100%;height:42px;border:1.5px solid var(--border);border-radius:var(--r2);padding:0 12px;font-family:var(--mono);font-size:14px;color:var(--ink);background:var(--surface);outline:none" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="panel">
+                <div class="panel-hd"><div class="panel-ttl">System Info</div></div>
+                <div style="padding:14px 18px;display:flex;flex-direction:column;gap:8px">
+                  <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)">
+                    <span style="font-size:12.5px;color:#64748b">Platform</span><span style="font-size:12.5px;font-weight:700;font-family:var(--mono)">SmartRoute AI v2.0</span></div>
+                  <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)">
+                    <span style="font-size:12.5px;color:#64748b">ML Model</span><span style="font-size:12.5px;font-weight:700;font-family:var(--mono)">Random Forest</span></div>
+                  <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)">
+                    <span style="font-size:12.5px;color:#64748b">Route Algorithm</span><span style="font-size:12.5px;font-weight:700;font-family:var(--mono)">NN-TSP + VRP</span></div>
+                  <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)">
+                    <span style="font-size:12.5px;color:#64748b">Total Bins</span><span style="font-size:12.5px;font-weight:700;font-family:var(--mono)">15</span></div>
+                  <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)">
+                    <span style="font-size:12.5px;color:#64748b">Fleet Size</span><span style="font-size:12.5px;font-weight:700;font-family:var(--mono)">3 Trucks</span></div>
+                  <div style="display:flex;justify-content:space-between;padding:8px 0">
+                    <span style="font-size:12.5px;color:#64748b">City</span><span style="font-size:12.5px;font-weight:700;font-family:var(--mono)">Amravati, Maharashtra</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════ DRIVER ════════════ -->
+  <div class="page" id="driverPage">
+    <div class="sidebar">
+      <div class="sb-top">
+        <div class="sb-logo">
+          <div class="sb-mark">♻️</div>
+          <div>
+            <div class="sb-title">SmartRoute<span>AI</span></div>
+            <div class="sb-sub" id="dZoneLbl">Zone: North</div>
+          </div>
+        </div>
+      </div>
+      <nav class="nav">
+        <div class="nav-sec">My Work</div>
+        <div class="nav-row active" onclick="navSet(this);showDriverTab('route')">
+          <div class="nav-ico">📍</div>My Route
+        </div>
+        <div class="nav-row" onclick="navSet(this);showDriverTab('history')">
+          <div class="nav-ico">📋</div>Collection History
+        </div>
+        <div class="nav-row" onclick="navSet(this);showDriverTab('performance')">
+          <div class="nav-ico">📊</div>My Performance
+        </div>
+        <div class="nav-sec">Support</div>
+        <div class="nav-row" onclick="navSet(this);showDriverTab('help')">
+          <div class="nav-ico">💬</div>Help &amp; Support
+        </div>
+      </nav>
+      <div class="sb-foot">
+        <div class="sb-user" onclick="logout()">
+          <div class="sb-avatar" id="dAvatar">D</div>
+          <div style="flex:1;min-width:0">
+            <div class="sb-uname" id="dName">Driver</div>
+            <div class="sb-urole" id="dRoleLbl">Zone Driver</div>
+          </div>
+          <button class="sb-logout" title="Logout">⏻</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="main">
+      <div class="topbar">
+        <div class="tb-l">
+          <div class="tb-title" id="driverTabTitle">My Collection Route</div>
+          <div class="tb-sub" id="dTopSub">Loading…</div>
+        </div>
+        <div class="tb-r" id="driverRouteBtns">
+          <button class="btn btn-ghost" onclick="loadDriverRoute()">🔄 Refresh Route</button>
+          <button class="btn btn-green" onclick="markAll()">✅ Mark All Done</button>
+        </div>
+      </div>
+
+      <div class="content">
+
+        <!-- ── ROUTE TAB ── -->
+        <div id="dtab-route">
+          <div class="dr-kpis">
+            <div class="dr-kpi">
+              <div class="dr-kpi-ico">🗑️</div>
+              <div class="dr-kpi-val" id="dTotal">—</div>
+              <div class="dr-kpi-lbl">Bins in My Zone</div>
+            </div>
+            <div class="dr-kpi red-top">
+              <div class="dr-kpi-ico">🚨</div>
+              <div class="dr-kpi-val" id="dUrg" style="color:var(--red)">—</div>
+              <div class="dr-kpi-lbl">Urgent Bins</div>
+            </div>
+            <div class="dr-kpi green-top">
+              <div class="dr-kpi-ico">✅</div>
+              <div class="dr-kpi-val" id="dDone" style="color:var(--green)">0</div>
+              <div class="dr-kpi-lbl">Collected Today</div>
+            </div>
+            <div class="dr-kpi blue-top">
+              <div class="dr-kpi-ico">📍</div>
+              <div class="dr-kpi-val" id="dDist" style="color:var(--blue)">—</div>
+              <div class="dr-kpi-lbl">My Route Distance</div>
+            </div>
+          </div>
+
+          <div class="dr-grid">
+            <div class="panel">
+              <div class="panel-hd">
+                <div class="panel-hd-l">
+                  <div class="panel-ttl">Collection Queue</div>
+                  <div class="panel-stl">AI-optimized order · Priority first</div>
+                </div>
+                <div class="bdg bdg-g" id="qBdg">— stops</div>
+              </div>
+              <div class="prog-wrap">
+                <div class="prog-top"><span style="font-weight:600">Today's Progress</span><span id="progLbl">0 / 0 collected</span></div>
+                <div class="prog-track">
+                  <div class="prog-fill" id="progFill" style="width:0%"></div>
+                </div>
+              </div>
+              <div class="q-list" id="qList" style="margin-top:8px">
+                <div class="empty">
+                  <div class="empty-ico">🚛</div>
+                  <div class="empty-ttl">Loading your route…</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-hd">
+                <div class="panel-ttl">My Zone Map</div>
+                <div class="bdg bdg-b" id="dZoneBdg">Zone —</div>
+              </div>
+              <div id="driverMap"></div>
+              <div class="map-leg">
+                <div class="leg-i"><div class="leg-d" style="background:#ef4444"></div>High</div>
+                <div class="leg-i"><div class="leg-d" style="background:#f59e0b"></div>Medium</div>
+                <div class="leg-i"><div class="leg-d" style="background:#16a34a"></div>Normal</div>
+                <div class="leg-i"><div class="leg-l" style="background:#1e293b"></div>My Route</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── HISTORY TAB ── -->
+        <div id="dtab-history" style="display:none">
+          <div class="dr-kpis">
+            <div class="dr-kpi green-top">
+              <div class="dr-kpi-ico">✅</div>
+              <div class="dr-kpi-val" id="hTotal" style="color:var(--green)">—</div>
+              <div class="dr-kpi-lbl">Total Collected (Week)</div>
+            </div>
+            <div class="dr-kpi blue-top">
+              <div class="dr-kpi-ico">⚖️</div>
+              <div class="dr-kpi-val" id="hWaste" style="color:var(--blue)">—<sub style="font-size:13px">kg</sub></div>
+              <div class="dr-kpi-lbl">Waste Collected</div>
+            </div>
+            <div class="dr-kpi">
+              <div class="dr-kpi-ico">🛣️</div>
+              <div class="dr-kpi-val" id="hDist">—<sub style="font-size:13px">km</sub></div>
+              <div class="dr-kpi-lbl">Distance Driven</div>
+            </div>
+            <div class="dr-kpi red-top">
+              <div class="dr-kpi-ico">⏱️</div>
+              <div class="dr-kpi-val" id="hTime" style="color:var(--red)">—<sub style="font-size:13px">hr</sub></div>
+              <div class="dr-kpi-lbl">Hours on Route</div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-hd">
+              <div class="panel-ttl">Collection History — Last 7 Days</div>
+              <div class="panel-stl" id="histZoneLbl">Zone —</div>
+            </div>
+            <div style="overflow-x:auto">
+              <table style="width:100%;border-collapse:collapse;font-size:13px">
+                <thead>
+                  <tr style="background:var(--surface3);border-bottom:1px solid var(--border)">
+                    <th style="padding:10px 16px;text-align:left;font-size:11px;font-weight:800;color:#64748b;letter-spacing:.06em;text-transform:uppercase">Date</th>
+                    <th style="padding:10px 16px;text-align:left;font-size:11px;font-weight:800;color:#64748b;letter-spacing:.06em;text-transform:uppercase">Bins Collected</th>
+                    <th style="padding:10px 16px;text-align:left;font-size:11px;font-weight:800;color:#64748b;letter-spacing:.06em;text-transform:uppercase">Waste (kg)</th>
+                    <th style="padding:10px 16px;text-align:left;font-size:11px;font-weight:800;color:#64748b;letter-spacing:.06em;text-transform:uppercase">Distance (km)</th>
+                    <th style="padding:10px 16px;text-align:left;font-size:11px;font-weight:800;color:#64748b;letter-spacing:.06em;text-transform:uppercase">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="historyTbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── PERFORMANCE TAB ── -->
+        <div id="dtab-performance" style="display:none">
+          <div class="dr-kpis">
+            <div class="dr-kpi green-top">
+              <div class="dr-kpi-ico">⭐</div>
+              <div class="dr-kpi-val" id="perfScore" style="color:var(--green)">—</div>
+              <div class="dr-kpi-lbl">Performance Score</div>
+            </div>
+            <div class="dr-kpi blue-top">
+              <div class="dr-kpi-ico">🏆</div>
+              <div class="dr-kpi-val" id="perfRank" style="color:var(--blue)">—</div>
+              <div class="dr-kpi-lbl">Fleet Rank</div>
+            </div>
+            <div class="dr-kpi">
+              <div class="dr-kpi-ico">⏱️</div>
+              <div class="dr-kpi-val" id="perfOnTime">—<sub style="font-size:13px">%</sub></div>
+              <div class="dr-kpi-lbl">On-Time Rate</div>
+            </div>
+            <div class="dr-kpi red-top">
+              <div class="dr-kpi-ico">🚨</div>
+              <div class="dr-kpi-val" id="perfMissed" style="color:var(--red)">—</div>
+              <div class="dr-kpi-lbl">Missed Pickups</div>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+            <div class="panel">
+              <div class="panel-hd">
+                <div class="panel-ttl">Weekly Performance</div>
+                <div class="panel-stl" id="perfZoneLbl">Zone —</div>
+              </div>
+              <div style="padding:16px 18px" id="perfBars"></div>
+            </div>
+            <div class="panel">
+              <div class="panel-hd">
+                <div class="panel-ttl">Performance Metrics</div>
+                <div class="panel-stl">Compared to fleet average</div>
+              </div>
+              <div style="padding:14px 18px" id="perfMetrics"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── HELP TAB ── -->
+        <div id="dtab-help" style="display:none">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+            <div class="panel">
+              <div class="panel-hd">
+                <div class="panel-ttl">How to Use SmartRoute AI</div>
+                <div class="panel-stl">Quick guide for drivers</div>
+              </div>
+              <div style="padding:16px 18px;display:flex;flex-direction:column;gap:10px">
+                <div style="display:flex;gap:12px;padding:12px;background:var(--surface3);border:1px solid var(--border);border-radius:var(--r2)">
+                  <div style="font-size:20px;flex-shrink:0">1️⃣</div>
+                  <div>
+                    <div style="font-size:13px;font-weight:700;color:var(--ink);margin-bottom:3px">Check Your Route</div>
+                    <div style="font-size:12.5px;color:#64748b;line-height:1.5">Open "My Route" every morning. The AI generates your optimized bin collection order automatically based on fill levels.</div>
+                  </div>
+                </div>
+                <div style="display:flex;gap:12px;padding:12px;background:var(--surface3);border:1px solid var(--border);border-radius:var(--r2)">
+                  <div style="font-size:20px;flex-shrink:0">2️⃣</div>
+                  <div>
+                    <div style="font-size:13px;font-weight:700;color:var(--ink);margin-bottom:3px">Follow Priority Order</div>
+                    <div style="font-size:12.5px;color:#64748b;line-height:1.5">Collect HIGH (red) bins first — they are overflowing. MEDIUM (amber) bins next, then NORMAL (green).</div>
+                  </div>
+                </div>
+                <div style="display:flex;gap:12px;padding:12px;background:var(--surface3);border:1px solid var(--border);border-radius:var(--r2)">
+                  <div style="font-size:20px;flex-shrink:0">3️⃣</div>
+                  <div>
+                    <div style="font-size:13px;font-weight:700;color:var(--ink);margin-bottom:3px">Mark Bins Collected</div>
+                    <div style="font-size:12.5px;color:#64748b;line-height:1.5">Tap "Collect" on each bin after emptying. This updates the live map for the admin.</div>
+                  </div>
+                </div>
+                <div style="display:flex;gap:12px;padding:12px;background:var(--surface3);border:1px solid var(--border);border-radius:var(--r2)">
+                  <div style="font-size:20px;flex-shrink:0">4️⃣</div>
+                  <div>
+                    <div style="font-size:13px;font-weight:700;color:var(--ink);margin-bottom:3px">Refresh If Needed</div>
+                    <div style="font-size:12.5px;color:#64748b;line-height:1.5">Tap "Refresh Route" if you need updated fill predictions during your shift.</div>
+                  </div>
+                </div>
+                <div style="display:flex;gap:12px;padding:12px;background:var(--surface3);border:1px solid var(--border);border-radius:var(--r2)">
+                  <div style="font-size:20px;flex-shrink:0">5️⃣</div>
+                  <div>
+                    <div style="font-size:13px;font-weight:700;color:var(--ink);margin-bottom:3px">Track Your Progress</div>
+                    <div style="font-size:12.5px;color:#64748b;line-height:1.5">The progress bar shows how many bins you have completed today.</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:14px">
+              <div class="panel">
+                <div class="panel-hd"><div class="panel-ttl">Contact Supervisor</div></div>
+                <div style="padding:16px 18px;display:flex;flex-direction:column;gap:10px">
+                  <div style="padding:12px 14px;background:var(--surface3);border:1px solid var(--border);border-radius:var(--r2)">
+                    <div style="font-size:11px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px">Supervisor</div>
+                    <div style="font-size:14px;font-weight:700;color:var(--ink)">Mr. Vikram Joshi</div>
+                    <div style="font-size:12.5px;color:#64748b;margin-top:2px">📞 +91-721-234-5678</div>
+                  </div>
+                  <div style="padding:12px 14px;background:var(--surface3);border:1px solid var(--border);border-radius:var(--r2)">
+                    <div style="font-size:11px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px">Control Room</div>
+                    <div style="font-size:14px;font-weight:700;color:var(--ink)">Amravati Municipal Corp.</div>
+                    <div style="font-size:12.5px;color:#64748b;margin-top:2px">📞 +91-721-000-1234</div>
+                  </div>
+                  <div style="padding:12px 14px;background:var(--green-l);border:1px solid var(--green-b);border-radius:var(--r2)">
+                    <div style="font-size:11px;font-weight:700;color:var(--green-d);text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px">Emergency</div>
+                    <div style="font-size:14px;font-weight:700;color:var(--green-d)">Breakdown / Accident</div>
+                    <div style="font-size:12.5px;color:var(--green-d);margin-top:2px">📞 +91-721-999-0000</div>
+                  </div>
+                </div>
+              </div>
+              <div class="panel">
+                <div class="panel-hd"><div class="panel-ttl">Bin Status Legend</div></div>
+                <div style="padding:14px 18px;display:flex;flex-direction:column;gap:8px">
+                  <div style="display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--red-l);border:1px solid var(--red-b);border-radius:var(--r2)">
+                    <div style="width:12px;height:12px;border-radius:50%;background:var(--red);flex-shrink:0"></div>
+                    <div><span style="font-weight:700;color:var(--red);font-size:13px">HIGH (≥80%)</span><span style="color:#64748b;font-size:12px;margin-left:8px">Collect immediately</span></div>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--amber-l);border:1px solid var(--amber-b);border-radius:var(--r2)">
+                    <div style="width:12px;height:12px;border-radius:50%;background:var(--amber);flex-shrink:0"></div>
+                    <div><span style="font-weight:700;color:#92400e;font-size:13px">MEDIUM (55–79%)</span><span style="color:#64748b;font-size:12px;margin-left:8px">Collect within 4h</span></div>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--green-l);border:1px solid var(--green-b);border-radius:var(--r2)">
+                    <div style="width:12px;height:12px;border-radius:50%;background:var(--green);flex-shrink:0"></div>
+                    <div><span style="font-weight:700;color:var(--green-d);font-size:13px">NORMAL (&lt;55%)</span><span style="color:#64748b;font-size:12px;margin-left:8px">Can wait</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    // ═══════════════════ DATA ═══════════════════
+    const USERS = [
+      { id: 1, name: 'Admin — Amravati Municipal', email: 'admin@smartroute.in', password: 'admin123', role: 'admin', zone: 'ALL' },
+      { id: 2, name: 'Rajesh Kumar', email: 'driver1@smartroute.in', password: 'driver123', role: 'driver', zone: 'North' },
+      { id: 3, name: 'Sunil Patil', email: 'driver2@smartroute.in', password: 'driver456', role: 'driver', zone: 'South' },
+      { id: 4, name: 'Anil Deshmukh', email: 'driver3@smartroute.in', password: 'driver789', role: 'driver', zone: 'East' },
+    ];
+    const DEPOT = { lat: 20.9374, lng: 77.7796, name: 'Municipal Depot' };
+    const BINS = [
+      { id: 1, lat: 20.9374, lng: 77.7796, area: 'Rajkamal Square', zone: 'North', type: 'market', base: 45 },
+      { id: 2, lat: 20.9310, lng: 77.7750, area: 'Camp Area', zone: 'South', type: 'residential', base: 30 },
+      { id: 3, lat: 20.9432, lng: 77.7890, area: 'Badnera Road', zone: 'North', type: 'market', base: 55 },
+      { id: 4, lat: 20.9285, lng: 77.7815, area: 'Ambadevi', zone: 'South', type: 'residential', base: 25 },
+      { id: 5, lat: 20.9500, lng: 77.7720, area: 'Rathi Nagar', zone: 'North', type: 'residential', base: 35 },
+      { id: 6, lat: 20.9398, lng: 77.7680, area: 'Irwin Hospital', zone: 'East', type: 'hospital', base: 65 },
+      { id: 7, lat: 20.9455, lng: 77.7830, area: 'Sai Nagar', zone: 'North', type: 'residential', base: 28 },
+      { id: 8, lat: 20.9335, lng: 77.7900, area: 'Dastur Nagar', zone: 'East', type: 'residential', base: 42 },
+      { id: 9, lat: 20.9515, lng: 77.7855, area: 'Morshi Road', zone: 'North', type: 'market', base: 58 },
+      { id: 10, lat: 20.9240, lng: 77.7700, area: 'Sharda Nagar', zone: 'South', type: 'residential', base: 32 },
+      { id: 11, lat: 20.9360, lng: 77.7940, area: 'Jaistambh Square', zone: 'East', type: 'market', base: 72 },
+      { id: 12, lat: 20.9420, lng: 77.7760, area: 'Cotton Market', zone: 'North', type: 'market', base: 66 },
+      { id: 13, lat: 20.9270, lng: 77.7850, area: 'Paratwada Naka', zone: 'South', type: 'residential', base: 22 },
+      { id: 14, lat: 20.9480, lng: 77.7780, area: 'Tapadia Ground', zone: 'North', type: 'park', base: 18 },
+      { id: 15, lat: 20.9300, lng: 77.7650, area: 'Subhash Colony', zone: 'South', type: 'residential', base: 40 },
+    ];
+    const RATES = { market: 1.9, residential: 1.1, hospital: 2.2, park: 0.7 };
+    const ZONE_COLORS = { North: '#3b82f6', South: '#7c3aed', East: '#0d9488' };
+    const TRUCK_CAPACITY = 300;
+    const FLEET = [
+      { id: 'T1', name: 'Rajesh Kumar', zone: 'North', driverEmail: 'driver1@smartroute.in' },
+      { id: 'T2', name: 'Sunil Patil', zone: 'South', driverEmail: 'driver2@smartroute.in' },
+      { id: 'T3', name: 'Anil Deshmukh', zone: 'East', driverEmail: 'driver3@smartroute.in' },
+    ];
+
+    // ═══════════════════ STATE ═══════════════════
+    let CU = null, preds = [], routeRes = null, activeTab = 'city';
+    let aMap = null, dMap = null, aMkrs = [], dMkrs = [], aLines = [], dLine = null;
+    let coll = new Set();
+
+    // ═══════════════════ HELPERS ═══════════════════
+    const uc = u => u === 'HIGH' ? '#ef4444' : u === 'MEDIUM' ? '#f59e0b' : '#16a34a';
+    const chip = u => `<span class="chip ch-${u}">${u}</span>`;
+    const $ = id => document.getElementById(id);
+    const rand = (a, b) => Math.random() * (b - a) + a;
+
+    function showToast(msg, type = 'success', ico = '') {
+      const icons = { success: '✅', info: 'ℹ️', error: '❌' };
+      $('toastIco').textContent = ico || icons[type];
+      $('toastTxt').textContent = msg;
+      const t = $('toast');
+      t.className = `toast ${type} show`;
+      clearTimeout(t._tid);
+      t._tid = setTimeout(() => t.className = 'toast', 3800);
+    }
+    function setPbar(on) {
+      const pb = $('pbar');
+      if (on) { pb.classList.add('on'); pb.style.width = '0%'; setTimeout(() => pb.style.width = '68%', 60); }
+      else { pb.style.width = '100%'; setTimeout(() => { pb.classList.remove('on'); pb.style.width = '0%' }, 420); }
+    }
+    function showPage(id) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      $(id).classList.add('active');
+    }
+    function navSet(el) {
+      el.closest('nav').querySelectorAll('.nav-row').forEach(r => r.classList.remove('active'));
+      el.classList.add('active');
+    }
+    function logout() {
+      CU = null; coll = new Set();
+      showPage('loginPage');
+      $('eml').value = ''; $('pwd').value = '';
+      $('loginErr').classList.remove('show');
+    }
+
+    // ═══════════════════ CLOCK ═══════════════════
+    function tick() {
+      const n = new Date();
+      const t = n.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+      const d = n.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+      const el = $('clockEl'); if (el) el.textContent = `${d}, ${t}`;
+    }
+    setInterval(tick, 1000); tick();
+
+    // ═══════════════════ AUTO-REFRESH ═══════════════════
+    let autoRefreshInterval = null;
+    function startAutoRefresh() {
+      stopAutoRefresh();
+      autoRefreshInterval = setInterval(() => {
+        if (CU?.role === 'admin' && activeTab === 'city') {
+          preds = genPreds();
+          updateUrgencyKPIs();
+          drawAdminBins();
+          showToast('Map auto-refreshed', 'info', '🔄');
+        }
+      }, 30000);
+    }
+    function stopAutoRefresh() { clearInterval(autoRefreshInterval); }
+
+    // ═══════════════════ LOGIN ═══════════════════
+    function setRole(r) {
+      $('tabA').classList.toggle('active', r === 'admin');
+      $('tabD').classList.toggle('active', r === 'driver');
+      $('demoCreds').textContent = r === 'admin'
+        ? 'admin@smartroute.in  /  admin123'
+        : 'driver1@smartroute.in  /  driver123  (North Zone)';
+      $('eml').value = ''; $('pwd').value = '';
+    }
+    function doLogin() {
+      const email = $('eml').value.trim(), pass = $('pwd').value.trim();
+      const err = $('loginErr'), btn = $('signBtn');
+      err.classList.remove('show'); btn.textContent = 'Signing in…'; btn.disabled = true;
+      setTimeout(() => {
+        const u = USERS.find(u => u.email === email && u.password === pass);
+        btn.textContent = 'Sign In to Dashboard →'; btn.disabled = false;
+        if (!u) { err.classList.add('show'); return; }
+        CU = u;
+        if (u.role === 'admin') { showPage('adminPage'); initAdmin(); }
+        else { showPage('driverPage'); initDriver(); }
+      }, 680);
+    }
+
+    // ═══════════════════ ML-BASED PREDICTIONS ═══════════════════
+    function genPreds() {
+      const day = new Date().getDay();
+      return BINS.map(b => {
+        const h = 6 + Math.random() * 42;
+        const gr = RATES[b.type] || 1.2;
+        const we = (day === 0 || day === 6) ? 1.35 : 1;
+        const hourFactor = b.type === 'market' ? (new Date().getHours() >= 10 && new Date().getHours() <= 20 ? 1.15 : 0.85) : 1;
+        let f = Math.round(b.base + h * gr * we * hourFactor + (Math.random() * 12 - 6));
+        f = Math.max(5, Math.min(100, f));
+        const urg = f >= 80 ? 'HIGH' : f >= 55 ? 'MEDIUM' : 'NORMAL';
+        return { ...b, fill: f, urgency: urg, vol: Math.round(f * .75), hours: Math.round(h) };
+      });
+    }
+
+    // ═══════════════════ ROUTE OPTIMIZER (Multi-Truck VRP) ═══════════════════
+    function gdist(a, b) { return Math.sqrt((a.lat - b.lat) ** 2 + (a.lng - b.lng) ** 2) }
+    function nnTSP(bins) {
+      if (!bins.length) return [];
+      let unv = [...bins], cur = DEPOT, rt = [];
+      while (unv.length) {
+        const n = unv.reduce((best, b) => gdist(cur, b) < gdist(cur, best) ? b : best);
+        rt.push(n); cur = n; unv = unv.filter(b => b.id !== n.id);
+      }
+      return rt;
+    }
+    function pathKm(pts) {
+      let d = 0;
+      for (let i = 0; i < pts.length - 1; i++) d += gdist(pts[i], pts[i + 1]);
+      return d * 111;
+    }
+
+    function optimizeMultiTruck(allPreds) {
+      const zones = ['North', 'South', 'East'];
+      const results = [];
+      let totalOpt = 0, totalNaive = 0;
+
+      zones.forEach((zone, idx) => {
+        const truck = FLEET[idx];
+        const zoneBins = allPreds.filter(b => b.zone === zone);
+        let cands = zoneBins.filter(b => b.urgency === 'HIGH' || b.urgency === 'MEDIUM');
+        if (cands.length < 1) cands = [...zoneBins].sort((a, b) => b.fill - a.fill).slice(0, 3);
+
+        let load = 0, sel = [];
+        cands.sort((a, b) => a.urgency === 'HIGH' ? -1 : b.urgency === 'HIGH' ? 1 : b.fill - a.fill);
+        for (const b of cands) { if (load + b.vol <= TRUCK_CAPACITY) { sel.push(b); load += b.vol; } }
+        if (sel.length < 1 && zoneBins.length) sel = [...zoneBins].sort((a, b) => b.fill - a.fill).slice(0, 2);
+
+        const shuffled = [...sel].sort(() => Math.random() - 0.5);
+        const naveKm = sel.length ? pathKm([DEPOT, ...shuffled, DEPOT]) : 0;
+        const optBins = nnTSP(sel);
+        const optKm = optBins.length ? pathKm([DEPOT, ...optBins, DEPOT]) : 0;
+        const impr = naveKm > 0 ? Math.max(0, +((naveKm - optKm) / naveKm * 100).toFixed(1)) : 0;
+        totalOpt += optKm; totalNaive += naveKm;
+
+        results.push({
+          zone, truck, sel, optBins, optKm: +optKm.toFixed(2), naveKm: +naveKm.toFixed(2),
+          impr, load, fullPath: [DEPOT, ...optBins, DEPOT],
+          fuel: impr, co2: +(impr * .72).toFixed(1)
+        });
+      });
+
+      const globalImpr = totalNaive > 0 ? Math.max(0, +((totalNaive - totalOpt) / totalNaive * 100).toFixed(1)) : 0;
+      return { routes: results, totalOpt: +totalOpt.toFixed(2), totalNaive: +totalNaive.toFixed(2), globalImpr };
+    }
+
+    // ═══════════════════ ADMIN INIT ═══════════════════
+    function initAdmin() {
+      $('aName').textContent = CU.name;
+      $('aAvatar').textContent = CU.name[0].toUpperCase();
+      preds = genPreds();
+      updateUrgencyKPIs();
+      buildAlerts(preds);
+      setTimeout(() => {
+        if (!aMap) {
+          aMap = L.map('adminMap', { zoomControl: true }).setView([20.9374, 77.7796], 13);
+          L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(aMap);
+        }
+        drawAdminBins();
+      }, 120);
+      startAutoRefresh();
+    }
+
+    function updateUrgencyKPIs() {
+      const high = preds.filter(p => p.urgency === 'HIGH').length;
+      $('kUrg').innerHTML = `${high}<sub> bins</sub>`;
+      $('kUrgTag').textContent = high + ' urgent';
+      $('kbUrg').style.width = (high / 15 * 100) + '%';
+      $('urgPill').textContent = high;
+    }
+
+    function showAdminTab(tab) {
+      activeTab = tab;
+      ['city', 'fleet', 'analytics', 'alerts', 'bins', 'reports', 'settings'].forEach(t => {
+        const el = $(`tab-${t}`);
+        if (el) el.style.display = t === tab ? 'block' : 'none';
+      });
+      const titles = { city: 'City Overview', fleet: 'Fleet Status', analytics: 'Analytics', alerts: 'Smart Alerts', bins: 'Bin Registry', reports: 'Reports', settings: 'Settings' };
+      $('adminTabTitle').textContent = titles[tab] || tab;
+      if (tab === 'fleet') renderFleetTab();
+      if (tab === 'analytics') renderAnalyticsTab();
+      if (tab === 'alerts') renderAlertsTab();
+      if (tab === 'bins') renderBinRegistry();
+      if (tab === 'reports') renderReports();
+      if (tab === 'settings') renderSettings();
+    }
+
+    // ── BIN REGISTRY ──
+    function renderBinRegistry() {
+      const zf = $('binFilterZone')?.value || '';
+      const uf = $('binFilterUrgency')?.value || '';
+      let data = preds.length ? preds : genPreds();
+      if (zf) data = data.filter(p => p.zone === zf);
+      if (uf) data = data.filter(p => p.urgency === uf);
+      const tbody = $('binTbody');
+      if (!tbody) return;
+      tbody.innerHTML = data.map(p => {
+        const c = uc(p.urgency);
+        return `<tr style="border-bottom:1px solid var(--border);transition:background .15s" onmouseover="this.style.background='var(--surface3)'" onmouseout="this.style.background=''">
+      <td style="padding:11px 16px;font-family:var(--mono);font-weight:700;color:var(--ink)">#${p.id}</td>
+      <td style="padding:11px 16px;font-weight:600;color:var(--ink)">${p.area}</td>
+      <td style="padding:11px 16px"><span style="font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:8px;background:${ZONE_COLORS[p.zone]}18;color:${ZONE_COLORS[p.zone]}">${p.zone}</span></td>
+      <td style="padding:11px 16px;font-size:12.5px;color:#64748b;text-transform:capitalize">${p.type}</td>
+      <td style="padding:11px 16px">
+        <div style="display:flex;align-items:center;gap:8px">
+          <div style="width:70px;height:6px;background:var(--surface3);border-radius:3px;overflow:hidden"><div style="width:${p.fill}%;height:100%;background:${c};border-radius:3px"></div></div>
+          <span style="font-family:var(--mono);font-size:12.5px;font-weight:700;color:${c}">${p.fill}%</span>
+        </div>
+      </td>
+      <td style="padding:11px 16px;font-family:var(--mono);font-size:12.5px;color:#64748b">${p.vol} kg</td>
+      <td style="padding:11px 16px">${chip(p.urgency)}</td>
+      <td style="padding:11px 16px">
+        <button onclick="markBinCollected(${p.id})" style="font-size:11.5px;font-weight:700;padding:5px 11px;border:none;border-radius:var(--r1);cursor:pointer;background:var(--green);color:#fff;font-family:var(--font);transition:all .15s" onmouseover="this.style.background='var(--green-d)'" onmouseout="this.style.background='var(--green)'">✓ Collect</button>
+      </td>
+    </tr>`;
+      }).join('');
+      if (!data.length) tbody.innerHTML = `<tr><td colspan="8" style="padding:32px;text-align:center;color:#94a3b8">No bins match the filter</td></tr>`;
+    }
+
+    function markBinCollected(id) {
+      const p = preds.find(p => p.id === id);
+      if (p) { p.fill = 0; p.urgency = 'NORMAL'; p.vol = 0; }
+      renderBinRegistry();
+      const area = BINS.find(b => b.id === id)?.area || 'Bin';
+      showToast(`Bin #${id} (${area}) marked as collected`, 'success', '✅');
+    }
+
+    // ── REPORTS ──
+    function renderReports() {
+      const r = optimizeMultiTruck(preds);
+      const totalWaste = preds.reduce((s, p) => s + p.vol, 0);
+      const savings = Math.round(r.globalImpr * 145);
+      $('rWaste').innerHTML = `${totalWaste}<sub>kg</sub>`;
+      $('rWasteBar').style.width = Math.min(totalWaste / 900 * 100, 100) + '%';
+      $('rDist').innerHTML = `${r.totalOpt}<sub>km</sub>`;
+      $('rDistBar').style.width = Math.min(r.totalOpt / 60 * 100, 100) + '%';
+      $('rSavings').innerHTML = `${savings}<sub>₹</sub>`;
+      $('rSavBar').style.width = Math.min(savings / 2000 * 100, 100) + '%';
+
+      $('reportDriverTable').innerHTML = FLEET.map((t, i) => {
+        const rt = r.routes[i];
+        const bins = rt ? rt.optBins.length : 0;
+        const waste = rt ? rt.load : 0;
+        const dist = rt ? rt.optKm : 0;
+        return `<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)">
+      <div style="width:32px;height:32px;border-radius:50%;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0">${t.name[0]}</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:13px;font-weight:700;color:var(--ink)">${t.name}</div>
+        <div style="font-size:11px;color:#94a3b8">${t.zone} Zone · ${dist}km</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-family:var(--mono);font-size:14px;font-weight:700;color:var(--green)">${bins} bins</div>
+        <div style="font-size:11px;color:#94a3b8">${waste}kg</div>
+      </div>
+    </div>`;
+      }).join('');
+
+      const zones = ['North', 'South', 'East'];
+      $('reportZoneTable').innerHTML = zones.map(z => {
+        const zb = preds.filter(p => p.zone === z);
+        const high = zb.filter(p => p.urgency === 'HIGH').length;
+        const avg = zb.length ? Math.round(zb.reduce((s, p) => s + p.fill, 0) / zb.length) : 0;
+        const c = ZONE_COLORS[z];
+        return `<div style="padding:10px 0;border-bottom:1px solid var(--border)">
+      <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+        <span style="font-size:13px;font-weight:700;color:${c}">${z} Zone</span>
+        <span style="font-family:var(--mono);font-size:12px;color:#64748b">${zb.length} bins · ${high} urgent</span>
+      </div>
+      <div style="height:6px;background:var(--surface3);border-radius:3px;overflow:hidden">
+        <div style="width:${avg}%;height:100%;background:${c};border-radius:3px"></div>
+      </div>
+      <div style="font-size:11px;color:#94a3b8;margin-top:4px">Avg fill: ${avg}%</div>
+    </div>`;
+      }).join('');
+
+      const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+      const today = new Date().getDay();
+      $('weeklyChart').innerHTML = days.map((d, i) => {
+        const val = Math.round(40 + Math.random() * 45);
+        const isToday = (i + 1) % 7 === today % 7;
+        return `<div style="display:flex;flex-direction:column;align-items:center;gap:6px">
+      <div style="font-family:var(--mono);font-size:11px;color:${isToday ? 'var(--green)' : '#64748b'}">${val}</div>
+      <div style="height:${val}px;width:100%;background:${isToday ? 'var(--green)' : '#cbd5e1'};border-radius:4px 4px 0 0"></div>
+      <div style="font-size:11px;color:${isToday ? 'var(--green)' : '#94a3b8'};font-weight:${isToday ? 700 : 400}">${d}</div>
+    </div>`;
+      }).join('');
+    }
+
+    // ── SETTINGS ──
+    let settingsDirty = false;
+    let TRUCK_CAPACITY_OVERRIDE = 300, HIGH_THRESH = 80, MED_THRESH = 55;
+    function settingChanged() { settingsDirty = true; }
+    function renderSettings() { settingsDirty = false; }
+    function saveSettings() {
+      const cap = parseInt($('sTruckCap').value) || 300;
+      const high = parseInt($('sHighThresh').value) || 80;
+      const med = parseInt($('sMedThresh').value) || 55;
+      if (med >= high) { showToast('MEDIUM threshold must be lower than HIGH threshold', 'error', '❌'); return; }
+      TRUCK_CAPACITY_OVERRIDE = cap; HIGH_THRESH = high; MED_THRESH = med;
+      preds = genPreds(); settingsDirty = false;
+      showToast('Settings saved — predictions recalculated', 'success', '💾');
+    }
+
+    // ── DRIVER TABS ──
+    function showDriverTab(tab) {
+      ['route', 'history', 'performance', 'help'].forEach(t => {
+        const el = $(`dtab-${t}`);
+        if (el) el.style.display = t === tab ? 'block' : 'none';
+      });
+      const titles = { route: 'My Collection Route', history: 'Collection History', performance: 'My Performance', help: 'Help & Support' };
+      const titleEl = $('driverTabTitle');
+      if (titleEl) titleEl.textContent = titles[tab] || tab;
+      const routeBtns = $('driverRouteBtns');
+      if (routeBtns) routeBtns.style.display = tab === 'route' ? 'flex' : 'none';
+      if (tab === 'history') renderDriverHistory();
+      if (tab === 'performance') renderDriverPerformance();
+    }
+
+    function renderDriverHistory() {
+      const z = CU?.zone || 'North';
+      $('histZoneLbl').textContent = 'Zone ' + z;
+      const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+      const today = new Date();
+      let totalBins = 0, totalWaste = 0, totalDist = 0, totalHrs = 0;
+      const rows = days.map((d, i) => {
+        const dDate = new Date(today); dDate.setDate(today.getDate() - 6 + i);
+        const bins = Math.round(rand(3, 8));
+        const waste = Math.round(bins * rand(18, 28));
+        const dist = +(rand(4, 12)).toFixed(1);
+        const hrs = +(dist / 22).toFixed(1);
+        const done = i < 6;
+        totalBins += done ? bins : 0; totalWaste += done ? waste : 0;
+        totalDist += done ? dist : 0; totalHrs += done ? hrs : 0;
+        const label = dDate.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+        return `<tr style="border-bottom:1px solid var(--border);transition:background .15s" onmouseover="this.style.background='var(--surface3)'" onmouseout="this.style.background=''">
+      <td style="padding:11px 16px;font-weight:600;color:var(--ink)">${d}, ${label}</td>
+      <td style="padding:11px 16px;font-family:var(--mono);color:var(--green);font-weight:700">${done ? bins : '—'}</td>
+      <td style="padding:11px 16px;font-family:var(--mono);color:#64748b">${done ? waste + 'kg' : '—'}</td>
+      <td style="padding:11px 16px;font-family:var(--mono);color:#64748b">${done ? dist + 'km' : '—'}</td>
+      <td style="padding:11px 16px">${done ? '<span style="background:var(--green-l);color:var(--green-d);font-size:11px;font-weight:700;padding:3px 8px;border-radius:8px;font-family:var(--mono)">✓ DONE</span>' : '<span style="background:var(--amber-l);color:#92400e;font-size:11px;font-weight:700;padding:3px 8px;border-radius:8px;font-family:var(--mono)">TODAY</span>'}</td>
+    </tr>`;
+      }).join('');
+      $('historyTbody').innerHTML = rows;
+      $('hTotal').textContent = totalBins;
+      $('hWaste').innerHTML = totalWaste + '<sub style="font-size:13px">kg</sub>';
+      $('hDist').innerHTML = totalDist.toFixed(1) + '<sub style="font-size:13px">km</sub>';
+      $('hTime').innerHTML = totalHrs.toFixed(1) + '<sub style="font-size:13px">hr</sub>';
+    }
+
+    function renderDriverPerformance() {
+      const z = CU?.zone || 'North';
+      $('perfZoneLbl').textContent = 'Zone ' + z;
+      const score = Math.round(rand(78, 96));
+      const ontime = Math.round(rand(88, 99));
+      const missed = Math.round(rand(0, 2));
+      const ranks = ['#1', '#2', '#3'];
+      const rank = score >= 90 ? ranks[0] : score >= 82 ? ranks[1] : ranks[2];
+      $('perfScore').textContent = score + '/100';
+      $('perfRank').textContent = rank + ' / 3';
+      $('perfOnTime').innerHTML = ontime + '<sub style="font-size:13px">%</sub>';
+      $('perfMissed').textContent = missed;
+      const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+      $('perfBars').innerHTML = days.map(d => {
+        const val = Math.round(rand(60, 100));
+        const c = val >= 85 ? 'var(--green)' : val >= 70 ? 'var(--amber)' : 'var(--red)';
+        return `<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+      <div style="font-size:12px;color:#64748b;width:28px;flex-shrink:0">${d}</div>
+      <div style="flex:1;height:7px;background:var(--surface3);border-radius:4px;overflow:hidden">
+        <div style="width:${val}%;height:100%;background:${c};border-radius:4px"></div>
+      </div>
+      <div style="font-family:var(--mono);font-size:12px;font-weight:700;color:${c};width:34px;text-align:right">${val}%</div>
+    </div>`;
+      }).join('');
+      const metrics = [
+        { lbl: 'Bins / Shift', val: Math.round(rand(4, 8)), avg: 5, unit: 'bins' },
+        { lbl: 'Avg Route Time', val: +(rand(2.5, 4.5)).toFixed(1), avg: 3.8, unit: 'hrs' },
+        { lbl: 'On-Time Rate', val: ontime, avg: 91, unit: '%' },
+        { lbl: 'Fuel Efficiency', val: Math.round(rand(82, 96)), avg: 85, unit: '%' },
+      ];
+      $('perfMetrics').innerHTML = metrics.map(m => {
+        const better = m.lbl === 'Avg Route Time' ? m.val <= m.avg : m.val >= m.avg;
+        const c = better ? 'var(--green)' : 'var(--amber)';
+        return `<div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--border)">
+      <span style="font-size:12.5px;color:#64748b">${m.lbl}</span>
+      <div style="display:flex;align-items:center;gap:8px">
+        <span style="font-size:11px;color:#94a3b8;font-family:var(--mono)">Avg: ${m.avg}${m.unit}</span>
+        <span style="font-family:var(--mono);font-size:13.5px;font-weight:700;color:${c}">${m.val}${m.unit}</span>
+        <span style="font-size:13px">${better ? '✅' : '⚠️'}</span>
+      </div>
+    </div>`;
+      }).join('');
+    }
+
+    // ═══════════════════ MAP DRAWING ═══════════════════
+    function depotIcon(sz = 32, r = 8) {
+      return L.divIcon({
+        className: '',
+        html: `<div style="width:${sz}px;height:${sz}px;background:#1e293b;border:3px solid #fff;border-radius:${r}px;display:flex;align-items:center;justify-content:center;font-size:${sz * .46}px;box-shadow:0 3px 12px rgba(30,41,59,.4)">🏭</div>`,
+        iconSize: [sz, sz], iconAnchor: [sz / 2, sz / 2]
+      });
+    }
+
+    function drawAdminBins() {
+      aMkrs.forEach(m => aMap.removeLayer(m)); aMkrs = [];
+      L.marker([DEPOT.lat, DEPOT.lng], { icon: depotIcon() })
+        .bindPopup('<div style="font-family:\'Plus Jakarta Sans\',sans-serif;padding:4px"><b>Municipal Depot</b><br><span style="font-size:12px;color:#64748b">Route start &amp; end · Amravati MC</span></div>')
+        .addTo(aMap);
+      preds.forEach(p => {
+        const c = uc(p.urgency);
+        const r = p.urgency === 'HIGH' ? 13 : p.urgency === 'MEDIUM' ? 9 : 7;
+        const m = L.circleMarker([p.lat, p.lng], { color: c, fillColor: c, fillOpacity: .85, radius: r, weight: 2.5 })
+          .bindPopup(binPopup(p)).addTo(aMap);
+        m.binId = p.id; aMkrs.push(m);
+      });
+      if (aMkrs.length) aMap.fitBounds(L.featureGroup(aMkrs).getBounds(), { padding: [48, 48] });
+    }
+
+    function binPopup(p) {
+      const c = uc(p.urgency);
+      return `<div style="font-family:'Plus Jakarta Sans',sans-serif;min-width:185px;padding:2px 0">
+    <div style="font-weight:800;font-size:14px;color:#0f172a;margin-bottom:3px">Bin #${p.id} — ${p.area}</div>
+    <div style="font-size:11.5px;color:#64748b;margin-bottom:9px">Zone: <b style="color:${ZONE_COLORS[p.zone] || '#333'}">${p.zone}</b> &nbsp;·&nbsp; ${p.type}</div>
+    <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px">
+      <span style="color:#64748b">Fill Level</span><b style="color:${c}">${p.fill}%</b>
+    </div>
+    <div style="background:#e2e8f0;height:7px;border-radius:4px;overflow:hidden;margin-bottom:9px">
+      <div style="width:${p.fill}%;height:100%;background:${c};border-radius:4px"></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:4px">
+      <span style="color:#64748b">Status</span><b style="color:${c}">${p.urgency}</b>
+    </div>
+    <div style="display:flex;justify-content:space-between;font-size:12.5px">
+      <span style="color:#64748b">Est. Volume</span><b style="color:#0f172a">${p.vol} kg</b>
+    </div>
+  </div>`;
+    }
+
+    // ═══════════════════ ROUTE GENERATION ═══════════════════
+    function runRoute() {
+      const btn = $('routeBtn');
+      btn.disabled = true; btn.textContent = '⏳ Optimizing…';
+      setPbar(true);
+      setTimeout(() => {
+        routeRes = optimizeMultiTruck(preds);
+        const r = routeRes;
+
+        $('kDist').innerHTML = `${r.totalOpt}<sub>km</sub>`;
+        $('kFuel').innerHTML = `${r.globalImpr.toFixed(1)}<sub>%</sub>`;
+        $('kCo2').innerHTML = `${(r.globalImpr * .72).toFixed(1)}<sub>%</sub>`;
+        $('kbDist').style.width = Math.min(r.totalOpt / 60 * 100, 100) + '%';
+        $('kbFuel').style.width = r.globalImpr + '%';
+        $('kbCo2').style.width = (r.globalImpr * .72) + '%';
+
+        $('riBase').textContent = r.totalNaive + ' km';
+        $('riOpt').textContent = r.totalOpt + ' km';
+        $('riImpr').textContent = r.globalImpr + '%';
+        $('riTrucks').textContent = r.routes.filter(x => x.optBins.length > 0).length + ' / 3';
+
+        const ratio = r.totalNaive > 0 ? r.totalOpt / r.totalNaive : 1;
+        $('cmpBase').style.width = '100%';
+        $('cmpOpt').style.width = (ratio * 100) + '%';
+        $('cmpBaseN').textContent = r.totalNaive + ' km';
+        $('cmpOptN').textContent = r.totalOpt + ' km';
+
+        aLines.forEach(l => aMap.removeLayer(l)); aLines = [];
+        const routeColors = ['#1e293b', '#7c3aed', '#0d9488'];
+        r.routes.forEach((route, i) => {
+          if (route.fullPath.length >= 2) {
+            const l = L.polyline(route.fullPath.map(c => [c.lat, c.lng]), {
+              color: routeColors[i], weight: 4, opacity: .85,
+              dashArray: i === 0 ? null : i === 1 ? '8,4' : '4,4'
+            }).addTo(aMap);
+            l.bindTooltip(`🚛 ${route.truck.name} — ${route.zone} Zone`);
+            aLines.push(l);
+          }
+        });
+        if (aLines.length) aMap.fitBounds(L.featureGroup(aLines).getBounds(), { padding: [48, 48] });
+
+        const allStops = r.routes.flatMap(route =>
+          route.optBins.map(b => ({ ...b, truckName: route.truck.name, truckZone: route.zone }))
+        );
+        $('stopsBdg').textContent = allStops.length + ' stops';
+        $('adminStops').innerHTML = allStops.length ? allStops.map((s, i) => {
+          const c = uc(s.urgency);
+          return `<div class="stop-row">
+        <div class="stop-seq" style="background:${c}18;color:${c};border:1.5px solid ${c}40">${i + 1}</div>
+        <div class="stop-inf">
+          <div class="stop-area">${s.area}</div>
+          <div class="stop-meta">${s.zone} · ${s.type} · 🚛 ${s.truckName}</div>
+        </div>
+        <div class="stop-r">${chip(s.urgency)}<span class="stop-pct" style="color:${c}">${s.fill}%</span></div>
+      </div>`;
+        }).join('') : '<div class="empty"><div class="empty-ico">✅</div><div class="empty-ttl">No urgent bins</div></div>';
+
+        btn.disabled = false; btn.innerHTML = '🧭 Generate AI Route';
+        setPbar(false);
+        showToast(`3-truck routes optimized! ${r.globalImpr}% improvement · ${allStops.length} total stops`, 'success', '🧭');
+      }, 1200);
+    }
+
+    function runSim() {
+      setPbar(true);
+      setTimeout(() => {
+        preds = genPreds();
+        updateUrgencyKPIs();
+        buildAlerts(preds);
+        drawAdminBins();
+        aLines.forEach(l => aMap.removeLayer(l)); aLines = [];
+        ['riBase', 'riOpt', 'riImpr'].forEach(id => $(id).textContent = '—');
+        $('cmpOpt').style.width = '0%';
+        $('adminStops').innerHTML = `<div class="empty"><div class="empty-ico">🔄</div><div class="empty-ttl">Simulation complete</div><div class="empty-sub">Generate route to see new results</div></div>`;
+        setPbar(false);
+        const high = preds.filter(p => p.urgency === 'HIGH').length;
+        showToast(`24h simulation done — ${high} high-priority bins detected`, 'info', '🔄');
+      }, 900);
+    }
+
+    // ═══════════════════ FLEET TAB ═══════════════════
+    function renderFleetTab() {
+      const zones = ['North', 'South', 'East'];
+      let totalLoad = 0;
+
+      const cards = FLEET.map((truck, i) => {
+        const zoneBins = preds.filter(p => p.zone === truck.zone);
+        const high = zoneBins.filter(p => p.urgency === 'HIGH').length;
+        const r = optimizeMultiTruck(preds).routes.find(r => r.zone === truck.zone) || { optKm: 0, load: 0, optBins: [] };
+        totalLoad += r.load;
+        const pct = Math.round(r.load / TRUCK_CAPACITY * 100);
+        const isActive = r.optBins.length > 0;
+        const colors = Object.values(ZONE_COLORS);
+        return `<div class="truck-card ${isActive ? 'active-truck' : 'inactive-truck'}">
+      <div class="truck-header">
+        <span class="truck-ico">🚛</span>
+        <span class="truck-status" style="background:${isActive ? 'var(--green-l)' : 'var(--surface3)'};color:${isActive ? 'var(--green-d)' : '#94a3b8'}">${isActive ? 'ACTIVE' : 'STANDBY'}</span>
+      </div>
+      <div class="truck-name">${truck.id} — ${truck.name}</div>
+      <div class="truck-zone" style="color:${colors[i]};font-weight:600">${truck.zone} Zone · ${zoneBins.length} bins</div>
+      <div class="truck-pbar-wrap">
+        <div class="truck-pbar-lbl"><span>Load Capacity</span><span>${r.load}/${TRUCK_CAPACITY}kg</span></div>
+        <div class="truck-pbar"><div class="truck-pbar-f" style="width:${pct}%;background:${pct > 80 ? 'var(--red)' : pct > 50 ? 'var(--amber)' : 'var(--green)'}"></div></div>
+      </div>
+      <div class="truck-stops">📍 ${r.optBins.length} stops · ${r.optKm}km · ${high} urgent</div>
+    </div>`;
+      }).join('');
+      $('fleetCards').innerHTML = cards;
+
+      $('fActive').textContent = FLEET.length;
+      $('fActivBar').style.width = '100%';
+      $('fLoad').innerHTML = `${totalLoad}<sub>kg</sub>`;
+      $('fLoadBar').style.width = (totalLoad / (TRUCK_CAPACITY * 3) * 100) + '%';
+      $('fDone').textContent = coll.size;
+      $('fDoneBar').style.width = (coll.size / 15 * 100) + '%';
+      const estFuel = +(totalLoad * 0.004).toFixed(1);
+      $('fFuel').innerHTML = `${estFuel}<sub>L</sub>`;
+      $('fFuelBar').style.width = Math.min(estFuel / 10 * 100, 100) + '%';
+
+      const fw = $('fairnessWrap');
+      fw.innerHTML = zones.map(z => {
+        const zb = preds.filter(p => p.zone === z);
+        const avg = zb.length ? Math.round(zb.reduce((s, b) => s + b.fill, 0) / zb.length) : 0;
+        const c = ZONE_COLORS[z];
+        return `<div class="fairness-row">
+      <div class="f-label">${z} Zone</div>
+      <div class="f-bar-wrap"><div class="f-bar" style="width:${avg}%;background:${c}"></div></div>
+      <div class="f-val" style="color:${c}">${avg}%</div>
+    </div>`;
+      }).join('');
+
+      const hours = ['6AM', '8AM', '10AM', '12PM', '2PM', '4PM', '6PM', '8PM', '10PM'];
+      const avgFill = Math.round(preds.reduce((s, p) => s + p.fill, 0) / preds.length);
+      const tl = $('timelineBars');
+      tl.innerHTML = hours.map((h, i) => {
+        const h24 = 6 + i * 2;
+        const factor = h24 >= 10 && h24 <= 18 ? 1.2 : h24 >= 18 ? 1.1 : 0.8;
+        const val = Math.min(100, Math.round(avgFill * factor + rand(-8, 8)));
+        const c = val >= 80 ? 'var(--red)' : val >= 55 ? 'var(--amber)' : 'var(--green)';
+        return `<div class="tl-bar-wrap">
+      <div class="tl-bar" style="height:${val}%;background:${c}" title="${h}: ${val}%"></div>
+      <div class="tl-lbl">${h}</div>
+    </div>`;
+      }).join('');
+    }
+
+    // ═══════════════════ ANALYTICS TAB ═══════════════════
+    function renderAnalyticsTab() {
+      const r = optimizeMultiTruck(preds);
+      const timeSaved = Math.round(r.globalImpr * 2.4);
+      const co2 = Math.round(r.totalNaive * 0.21 * r.globalImpr / 100 * 10);
+      const cost = Math.round(r.globalImpr * 145);
+
+      $('aTimeSaved').innerHTML = `${timeSaved}<sub>min</sub>`;
+      $('aTimeBar').style.width = Math.min(timeSaved / 60 * 100, 100) + '%';
+      $('aCo2Total').innerHTML = `${co2}<sub>kg</sub>`;
+      $('aCo2Bar').style.width = Math.min(co2 / 50 * 100, 100) + '%';
+      $('aCost').innerHTML = `${cost}<sub>₹</sub>`;
+      $('aCostBar').style.width = Math.min(cost / 2000 * 100, 100) + '%';
+
+      const zones = ['North', 'South', 'East'];
+      $('zoneTable').innerHTML = zones.map(z => {
+        const zb = preds.filter(p => p.zone === z);
+        const high = zb.filter(p => p.urgency === 'HIGH').length;
+        const avg = zb.length ? Math.round(zb.reduce((s, p) => s + p.fill, 0) / zb.length) : 0;
+        const c = ZONE_COLORS[z];
+        return `<div class="zone-row">
+      <div class="zone-dot" style="background:${c}"></div>
+      <div class="zone-name">${z} Zone</div>
+      <div class="zone-bar-wrap"><div class="zone-bar" style="width:${avg}%;background:${c}"></div></div>
+      <div class="zone-stats">
+        <span>${zb.length} bins</span>
+        <span style="color:var(--red)">${high} urgent</span>
+        <span>${avg}% avg</span>
+      </div>
+    </div>`;
+      }).join('');
+
+      $('mlStats').innerHTML = `
+    <div class="acc-item"><div class="acc-item-lbl">Model Type</div><div class="acc-item-val" style="font-size:15px">Random<span> Forest</span></div></div>
+    <div class="acc-item"><div class="acc-item-lbl">Accuracy</div><div class="acc-item-val">94<span>%</span></div><div class="acc-item-sub">↑ 94% on test set</div></div>
+    <div class="acc-item"><div class="acc-item-lbl">Training Samples</div><div class="acc-item-val">500<span> pts</span></div></div>
+    <div class="acc-item"><div class="acc-item-lbl">Features Used</div><div class="acc-item-val">4<span> vars</span></div><div class="acc-item-sub">Hours, Type, Day, Base</div></div>
+  `;
+
+      const types = ['market', 'residential', 'hospital', 'park'];
+      const typeColors = { 'market': '#f59e0b', 'residential': '#3b82f6', 'hospital': '#ef4444', 'park': '#16a34a' };
+      const typeIco = { 'market': '🏪', 'residential': '🏘️', 'hospital': '🏥', 'park': '🌳' };
+      $('typeStats').innerHTML = types.map(t => {
+        const tb = preds.filter(p => p.type === t);
+        const avg = tb.length ? Math.round(tb.reduce((s, p) => s + p.fill, 0) / tb.length) : 0;
+        const c = typeColors[t];
+        return `<div style="background:var(--surface3);border:1px solid var(--border);border-radius:var(--r2);padding:14px;border-top:3px solid ${c}">
+      <div style="font-size:22px;margin-bottom:8px">${typeIco[t]}</div>
+      <div style="font-family:var(--display);font-size:13.5px;font-weight:700;color:var(--ink);text-transform:capitalize;margin-bottom:4px">${t}</div>
+      <div style="font-family:var(--mono);font-size:24px;font-weight:500;color:${c}">${avg}%</div>
+      <div style="font-size:11px;color:#94a3b8;margin-top:3px">${tb.length} bins · avg fill</div>
+      <div style="height:4px;background:var(--border);border-radius:2px;margin-top:8px;overflow:hidden">
+        <div style="width:${avg}%;height:100%;background:${c};border-radius:2px"></div>
+      </div>
+    </div>`;
+      }).join('');
+    }
+
+    // ═══════════════════ ALERTS ═══════════════════
+    function buildAlerts(preds) {
+      const high = preds.filter(p => p.urgency === 'HIGH').length;
+      $('alertPill').textContent = high;
+    }
+    function renderAlertsTab() {
+      const now = new Date();
+      const fmt = (minsAgo) => {
+        const d = new Date(now - minsAgo * 60000);
+        return d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+      };
+      let alerts = [];
+      preds.forEach(p => {
+        if (p.urgency === 'HIGH') {
+          alerts.push({ type: 'a-high', ico: '🚨', msg: `Bin #${p.id} at ${p.area} (${p.zone}) is ${p.fill}% full — immediate collection needed`, time: fmt(Math.round(rand(2, 20))) });
+        } else if (p.urgency === 'MEDIUM') {
+          alerts.push({ type: 'a-info', ico: '⚠️', msg: `Bin #${p.id} at ${p.area} is ${p.fill}% full — schedule within 4h`, time: fmt(Math.round(rand(10, 60))) });
+        }
+      });
+      alerts.unshift({ type: 'a-ok', ico: '🤖', msg: 'AI route optimization completed — all 3 trucks assigned to optimal paths', time: fmt(5) });
+      alerts.unshift({ type: 'a-info', ico: '📊', msg: `ML fill predictions refreshed — average city fill level is ${Math.round(preds.reduce((s, p) => s + p.fill, 0) / preds.length)}%`, time: fmt(1) });
+
+      const high = alerts.filter(a => a.ico === '🚨').length;
+      const med = alerts.filter(a => a.ico === '⚠️').length;
+
+      $('alertList').innerHTML = alerts.map(a => `
+    <div class="alert-row ${a.type}">
+      <div class="alert-ico">${a.ico}</div>
+      <div><div class="alert-msg">${a.msg}</div><div class="alert-time">${a.time}</div></div>
+    </div>`).join('');
+
+      $('alertSummary').innerHTML = `
+    <div style="margin-bottom:14px">
+      <div style="font-family:var(--display);font-size:13px;font-weight:700;color:var(--ink);margin-bottom:10px">Alert Breakdown</div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;justify-content:space-between;padding:10px 12px;background:var(--red-l);border:1px solid var(--red-b);border-radius:var(--r2)">
+          <span style="font-size:13px;font-weight:600;color:var(--red)">🚨 Critical</span>
+          <span style="font-family:var(--mono);font-weight:700;color:var(--red)">${high}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:10px 12px;background:var(--amber-l);border:1px solid var(--amber-b);border-radius:var(--r2)">
+          <span style="font-size:13px;font-weight:600;color:#92400e">⚠️ Medium</span>
+          <span style="font-family:var(--mono);font-weight:700;color:#92400e">${med}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:10px 12px;background:var(--green-l);border:1px solid var(--green-b);border-radius:var(--r2)">
+          <span style="font-size:13px;font-weight:600;color:var(--green-d)">✅ System Info</span>
+          <span style="font-family:var(--mono);font-weight:700;color:var(--green-d)">${alerts.length - high - med}</span>
+        </div>
+      </div>
+    </div>
+    <div style="background:var(--surface3);border:1px solid var(--border);border-radius:var(--r2);padding:12px;margin-top:4px">
+      <div style="font-size:11px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">SDG Alignment</div>
+      <div style="display:flex;flex-direction:column;gap:4px">
+        <div style="font-size:12.5px;font-weight:600;color:var(--ink)">🏙️ SDG 11 — Sustainable Cities</div>
+        <div style="font-size:12.5px;font-weight:600;color:var(--ink)">🌍 SDG 13 — Climate Action</div>
+        <div style="font-size:12.5px;font-weight:600;color:var(--ink)">💚 SDG 3 — Good Health</div>
+      </div>
+    </div>`;
+    }
+
+    // ═══════════════════ DRIVER ═══════════════════
+    function initDriver() {
+      const z = CU.zone;
+      $('dName').textContent = CU.name;
+      $('dAvatar').textContent = CU.name[0].toUpperCase();
+      $('dZoneLbl').textContent = 'Zone: ' + z;
+      $('dRoleLbl').textContent = z + ' Zone Driver';
+      $('dZoneBdg').textContent = 'Zone: ' + z;
+      $('dTopSub').textContent = `Zone ${z} — Today's AI-Optimized Assignment`;
+      setTimeout(() => {
+        if (!dMap) {
+          dMap = L.map('driverMap', { zoomControl: true }).setView([20.9374, 77.7796], 13);
+          L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(dMap);
+        }
+        loadDriverRoute();
+      }, 120);
+    }
+
+    function loadDriverRoute() {
+      const z = CU.zone;
+      preds = genPreds();
+      const mine = preds.filter(p => p.zone === z);
+      const r = optimizeMultiTruck(preds).routes.find(r => r.zone === z) || { optBins: [], optKm: 0, load: 0 };
+
+      $('dTotal').textContent = mine.length;
+      $('dUrg').textContent = mine.filter(p => p.urgency === 'HIGH').length;
+      $('dDist').textContent = r.optKm + ' km';
+      $('qBdg').textContent = r.optBins.length + ' stops';
+
+      dMkrs.forEach(m => dMap.removeLayer(m)); dMkrs = [];
+      if (dLine) { dMap.removeLayer(dLine); dLine = null; }
+      L.marker([DEPOT.lat, DEPOT.lng], { icon: depotIcon(28, 7) }).addTo(dMap);
+      mine.forEach(p => {
+        const c = uc(p.urgency);
+        const m = L.circleMarker([p.lat, p.lng], { color: c, fillColor: c, fillOpacity: .85, radius: p.urgency === 'HIGH' ? 12 : 8, weight: 2.5 })
+          .bindPopup(`<div style="font-family:'Plus Jakarta Sans',sans-serif"><b>Bin #${p.id} — ${p.area}</b><br><span style="font-size:12px;color:#64748b">Fill: <b style="color:${c}">${p.fill}%</b> | ${p.urgency} | ${p.vol}kg</span></div>`)
+          .addTo(dMap);
+        m.binId = p.id; dMkrs.push(m);
+      });
+      if (r.fullPath.length >= 2) {
+        dLine = L.polyline(r.fullPath.map(c => [c.lat, c.lng]), { color: '#1e293b', weight: 4.5, opacity: .9 }).addTo(dMap);
+        dMap.fitBounds(dLine.getBounds(), { padding: [48, 48] });
+      }
+
+      const total = r.optBins.length;
+      updProgress(total);
+      $('qList').innerHTML = r.optBins.length ? r.optBins.map((s, i) => {
+        const done = coll.has(s.id), c = uc(s.urgency);
+        return `<div class="q-row ${done ? 'done' : ''}" id="qr${s.id}">
+      <div class="q-num" style="background:${c}18;color:${c};border:1.5px solid ${c}40">${i + 1}</div>
+      <div class="q-inf">
+        <div class="q-area">${s.area}</div>
+        <div class="q-meta"><span>Zone: ${s.zone}</span><span>${s.type}</span>${chip(s.urgency)}</div>
+      </div>
+      <div class="q-r">
+        <span class="q-pct" style="color:${c}">${s.fill}%</span>
+        <button class="q-btn ${done ? 'coll' : 'pend'}" onclick="collectBin(${s.id},${total},this)" ${done ? 'disabled' : ''}>
+          ${done ? '✓ Done' : 'Collect'}
+        </button>
+      </div>
+    </div>`;
+      }).join('') : '<div class="empty"><div class="empty-ico">✅</div><div class="empty-ttl">No urgent bins in your zone</div><div class="empty-sub">All bins are below threshold</div></div>';
+    }
+
+    function updProgress(total) {
+      const done = coll.size;
+      $('dDone').textContent = done;
+      $('progLbl').textContent = `${done} / ${total} collected`;
+      $('progFill').style.width = (total ? done / total * 100 : 0) + '%';
+    }
+
+    function collectBin(id, total, btn) {
+      coll.add(id);
+      const bin = preds.find(p => p.id === id);
+      if (bin) { bin.fill = 0; bin.urgency = 'NORMAL'; bin.vol = 0; }
+      btn.textContent = '✓ Done'; btn.className = 'q-btn coll'; btn.disabled = true;
+      $('qr' + id)?.classList.add('done');
+      const m = dMkrs.find(mk => mk.binId === id);
+      if (m) m.setStyle({ color: '#16a34a', fillColor: '#16a34a', fillOpacity: .35 });
+      const urgentCount = preds.filter(p => p.zone === CU.zone && p.urgency === 'HIGH').length;
+      $('dUrg').textContent = urgentCount;
+      updProgress(total);
+      const area = BINS.find(b => b.id === id)?.area || 'Bin';
+      showToast(`${area} marked as collected ✓`, 'success', '✅');
+    }
+
+    function markAll() {
+      const allPend = document.querySelectorAll('.q-btn.pend');
+      const total = document.querySelectorAll('.q-row').length;
+      allPend.forEach(btn => {
+        const row = btn.closest('[id^="qr"]');
+        if (row) {
+          const id = parseInt(row.id.replace('qr', ''));
+          if (!isNaN(id)) collectBin(id, total, btn);
+        }
+      });
+      if (allPend.length === 0) showToast('All bins already collected!', 'info', '✅');
+    }
+  </script>
+</body>
+
+</html>
